@@ -1,0 +1,1934 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta name="robots" content="noindex,nofollow"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tahmin Paneli — Arşiv Ara 2026 — v3.5</title>
+<style>
+:root{--bg:#0f1216;--k1:#171c23;--k2:#1e242d;--cz:#2a323d;--tx:#e6ebf2;--sn:#8b97a8;
+--ye:#3fb950;--kr:#f85149;--sa:#d29922;--mv:#58a6ff;--mor:#a371f7;
+--bg-success:#0d2612;--text-success:#3fb950;--border-success:#2c7a3f;
+--bg-danger:#2a1113;--text-danger:#f85149;--border-danger:#8b2c2c;
+--fill-success:#2ea043;--fill-danger:#c93c3c;
+--bg-accent:#0d1f33;--text-accent:#58a6ff;--border:#2a323d;
+--text-secondary:#8b97a8;--text-warning:#d29922;--surface-1:#1e242d;--text-muted:#7d8899}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);
+font:14px/1.5 -apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif;
+-webkit-text-size-adjust:100%}
+.wrap{max-width:1300px;margin:0 auto;padding:18px 12px 90px}
+h1{font-size:20px;margin:0 0 3px;font-weight:500}
+.alt{color:var(--sn);font-size:12px;margin-bottom:14px}
+.uyari{background:#2d1e11;border-left:3px solid var(--sa);padding:9px 12px;
+border-radius:6px;margin-bottom:14px;font-size:12.5px;color:#f0d9b5}
+/* UST OZET KUTULARI (P116-D2 D1): kutu ICERIGE gore genisler - en uzun
+   rakamdan turetilen `--kmin` (uret(); `3392/4662` 96 px'lik kutuya
+   sigmiyordu, kesik/ust uste). Rakam KIRILMAZ (nowrap); telefonda 2'li sira
+   ve rakam clamp() ile kuculur. Bekci: test_panel_mobil::test_D1 (6 genislik). */
+.ist{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--kmin,120px),1fr));
+gap:10px;margin-bottom:14px}
+.kutu{background:var(--k1);border-radius:10px;padding:9px 12px;min-width:0}
+.kutu b{display:block;font-size:21px;font-weight:500;white-space:nowrap}
+.kutu span{color:var(--sn);font-size:11.5px}
+.fbar{background:var(--k1);border:0.5px solid var(--cz);border-radius:12px;
+padding:11px 12px;margin-bottom:13px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:9px}
+.tab{padding:10px 15px;min-height:40px;border-radius:20px;border:0.5px solid var(--cz);
+background:transparent;font-size:13px;color:var(--sn);cursor:pointer}
+.tab.on{background:var(--bg-accent);border-color:#1f6feb;color:#cae2ff}
+.tab.on.ye{background:var(--bg-success);border-color:var(--border-success);color:#c3f0cd}
+.tab.on.kr{background:var(--bg-danger);border-color:var(--border-danger);color:#ffc9c9}
+.fsat{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.fsat+.fsat{margin-top:8px;padding-top:8px;border-top:0.5px solid #222932}
+input,select,button{background:var(--k2);border:0.5px solid var(--cz);color:var(--tx);
+padding:6px 9px;border-radius:8px;font-size:12.5px;font-family:inherit}
+input[type=text]{flex:1;min-width:150px}
+input[type=date]{color-scheme:dark}
+button{cursor:pointer}
+.lbl{color:var(--sn);font-size:10.5px;text-transform:uppercase;letter-spacing:.4px}
+.cip{padding:9px 13px;min-height:38px;border-radius:20px;border:0.5px solid var(--cz);
+background:transparent;font-size:12px;color:var(--sn);cursor:pointer}
+.cip.on{background:var(--bg-accent);border-color:#1f6feb;color:#cae2ff}
+.cip.on.kr{background:var(--bg-danger);border-color:var(--border-danger);color:#ffc9c9}
+.cip.on.ye{background:var(--bg-success);border-color:var(--border-success);color:#c3f0cd}
+.cip.on.sa{background:#2a2010;border-color:#8a6d1f;color:#f7e2ac}
+/* MARKET FILTRESI (29.08.2026, EK-307) - DORDUNCU ARAC CUBUGU SATIRI
+   ACILMADAN YER KAPLAMAZ: tek dugme + katlanmis panel. Panel kapaliyken
+   cubuk yine UC satir. */
+.mfb{position:relative}
+.roz{display:inline-block;min-width:17px;margin-left:5px;padding:0 5px;
+  border-radius:9px;background:#1f6feb;color:#fff;font-size:10px;
+  font-weight:600;line-height:16px;text-align:center}
+.mpan{margin-top:8px;padding-top:9px;border-top:0.5px solid #222932}
+/* *** AILE = GORSEL BIR GRUP (29.08.2026, EK-309). ***
+   OLCULDU (375px): gruplar arasi bosluk 9px, grup ICI etiket-dugme
+   boslugu 4px. Fark yalniz 5px oldugu icin "... UST  2.5" tek bir
+   grup gibi okunuyordu ve hangi dugmenin hangi aileye ait oldugu
+   KARISIYORDU. Care bosluk buyutmek DEGIL - grubu GORUNUR yapmak:
+   kendi arka plani ve cercevesi olan bir kutu. Bosluk da 9 -> 14. */
+.mgrp{display:inline-flex;align-items:center;gap:5px;margin:0 14px 8px 0;
+  background:#12171e;border:0.5px solid #222932;border-radius:12px;
+  padding:4px 8px 4px 6px}
+.mad{color:#8b96a5;font-size:10.5px;min-width:auto;letter-spacing:.3px;
+  font-weight:600;padding-right:2px}
+/* min-width: `MS 1`/`MS 2` 28px olcusundeydi - parmakla secmek zor.
+   OLCULDU (375px, mobil): yukseklik 44px zaten iyiydi, GENISLIK degil. */
+.mc{padding:5px 10px;min-width:40px;min-height:30px;font-size:11px;
+  border-radius:14px;justify-content:center}
+.msec{margin-top:7px;display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.msc{display:inline-flex;align-items:center;gap:6px;padding:4px 9px;
+  border-radius:14px;background:var(--bg-accent);border:0.5px solid #1f6feb;
+  color:#cae2ff;font-size:11px}
+.msc i{font-style:normal;cursor:pointer;color:#89b6f0;font-weight:600}
+.mor{display:inline-flex;align-items:center;gap:6px;margin-top:8px;
+  color:var(--sn);font-size:11.5px;cursor:pointer}
+.mnot{color:var(--sn);font-size:11px;line-height:1.6;margin-top:8px}
+.mnot b{color:#c3ccd8}
+/* KART SERIDI - secili bacaklarin p_cali. Kart ACILMADAN gorunur:
+   kullanici listeyi TARAYARAK karsilastiracak. */
+.serit{display:none}
+.serit.d{display:flex;flex-wrap:wrap;gap:6px;padding:7px 13px 9px;
+  border-top:0.5px solid #1c222b}
+.sbac{font-size:11.5px;color:#aab6c6;background:#12171e;border-radius:7px;
+  padding:3px 9px}
+.sbac b{color:var(--tx);font-weight:500}
+.sbac .sp{color:var(--mv)}
+.sbac .sq{color:var(--sn)}
+.sbac .so{color:var(--sa)}
+.sbac .skay{font-weight:600;margin-left:3px;padding:0 3px;border-radius:4px;border:0.5px solid var(--cz);color:var(--sn)}
+.skom{font-size:11.5px;color:#c3ccd8;background:#171d26;border-radius:7px;
+  padding:3px 9px;border:0.5px solid #2f3945;font-weight:500}
+.synot{margin-top:5px;color:var(--sn);font-size:11px;line-height:1.55;
+  font-weight:400}
+.synot b{color:#c3ccd8}
+.sbac.sy{color:#5b6472}
+.sbac.sy i{font-style:normal;color:var(--sa)}
+/* ORT BIR OLASILIK DEGILDIR - rengi de olasilik kolonuna BENZEMESIN. */
+.sort{font-size:11.5px;color:#c3ccd8;background:#171d26;border-radius:7px;
+  padding:3px 9px;border:0.5px dashed #2f3945}
+#gv{width:110px;vertical-align:middle}
+.sonuc{color:var(--sn);font-size:12px;margin:0 0 10px}
+.sonuc b{color:var(--tx)}
+.gun{margin:18px 0 7px;padding:5px 0 6px;border-bottom:0.5px solid var(--cz);
+font-size:12px;color:var(--sn);text-transform:uppercase;letter-spacing:.5px}
+.gun b{color:var(--tx);letter-spacing:0;text-transform:none;font-size:13px}
+.m{background:var(--k1);border:0.5px solid var(--cz);border-radius:12px;
+margin-bottom:8px;overflow:hidden}
+.mb{display:flex;gap:11px;padding:11px 13px;cursor:pointer;align-items:center;
+min-height:44px}
+/* ACILIR GOSTERGESI: kartin tiklanabildigini SOYLEMEK yerine GOSTER. */
+.ok{flex:none;width:16px;height:16px;position:relative;opacity:.5;
+transition:transform .15s ease,opacity .15s ease}
+.ok::before{content:"";position:absolute;left:3px;top:4px;width:7px;height:7px;
+border-right:1.5px solid var(--sn);border-bottom:1.5px solid var(--sn);
+transform:rotate(45deg)}
+.mb:hover .ok{opacity:1}
+.m.ac .ok{transform:rotate(180deg);opacity:1}
+/* TARIH + SAAT tek satirda (EK-318): `01.09 · 20:00`. `nowrap`
+   olmazsa dar ekranda "20:00" alt satira dusup kart yuksekligini
+   ziplatiyordu. Genislik SABITLENMEDI - icerige gore buyur, `.ana`
+   `min-width:0` ile kisilir ve takim adi zaten sarar. */
+.no{color:var(--sn);font-size:11.5px;min-width:38px}
+.no i{white-space:nowrap}
+.no i{display:block;font-style:normal;font-size:10.5px;opacity:.65;margin-top:1px}
+.ana{flex:1;min-width:0}
+.ad{font-weight:500}
+.mt{color:var(--sn);font-size:11.5px;margin-top:1px}
+.rz{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.et{font-size:10.5px;padding:2px 7px;border-radius:20px;border:0.5px solid;white-space:nowrap}
+.e-b{color:var(--mv);border-color:#16324f;background:var(--bg-accent)}
+.skor{border-radius:8px;padding:3px 10px;font-size:13px;font-weight:500;white-space:nowrap}
+.sk{display:flex;gap:5px;align-items:center;margin-left:6px}
+.sk input{width:50px;padding:4px 5px;font-size:12px;text-align:center}
+.sk span{color:var(--sn);font-size:11px}
+/* GORUNUM-2 ADIM 3: rozet KIRILMAZ - sigmazsa BUTUN olarak alt satira gecer
+   (olculdu 18.10: "v2 ·" / "güncellendi" 390'da bolunuyordu). */
+.ux{font-size:11px;padding:1px 7px;border-radius:10px;border:0.5px solid transparent;white-space:nowrap}
+.ux.w{color:var(--sa)}.ux.kd{color:var(--sn)}
+.gun.bek b{color:var(--ye)}
+.adim{display:inline-flex;align-items:center;gap:6px}
+.adim button{min-width:38px;min-height:34px;padding:4px 9px;line-height:1.1;font-size:13px}
+.adim button:disabled{opacity:.35;cursor:default}
+.adim #gvt{min-width:62px;text-align:center;font-variant-numeric:tabular-nums}
+.ux.v{color:var(--sn);border-color:var(--cz);cursor:help}
+.ux-uy{color:var(--ye);border-color:var(--border-success);background:var(--bg-success)}
+.ux-no{color:var(--sn);border-color:var(--cz)}
+.ux-ki{color:var(--kr);border-color:var(--border-danger);background:var(--bg-danger)}
+.ux-hs{color:var(--sn);border-color:var(--cz);border-style:dashed}
+.ozc{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:0 13px 11px;
+margin-top:-2px}
+.mt2{font-size:11.5px;color:var(--sn)}
+.barw{display:flex;gap:4px}
+.seg{width:24px;height:6px;border-radius:3px}
+.egw{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.eg{border-radius:8px;padding:3px 10px;font-size:12.5px;white-space:nowrap;
+border:0.5px solid #16324f;background:var(--bg-accent);color:var(--mv)}
+.eg.hi{border-color:var(--border-success);background:var(--bg-success);color:#c3f0cd}
+.eg.lo{border-color:var(--cz);background:var(--k2);color:var(--sn)}
+/* *** DEGER* ROZETI VARSAYILAN GORUNUMDE KAPALI (EK-326). ***
+   DEGER kolu KURAL 12.2 ile kalici kapandi; rozet bir ONERI gibi
+   duruyordu. Hesap DEGISMEDI - `EffEV`, `gap`, `G` aynen hesaplanip
+   aynen yaziliyor; degisen yalniz GORUNURLUK ve ETIKET.
+   "Değer* var" cipi acilinca <body> `dvac` sinifini alir ve rozet
+   gorunur. Silmek yerine GIZLEMEK bilincli: tarihsel kayit duruyor,
+   isteyen aciyor. */
+.dv{display:none;border-radius:8px;padding:3px 10px;font-size:12px;
+white-space:nowrap;border:0.5px solid var(--cz);background:var(--k2);
+color:var(--sn)}
+body.dvac .dv{display:inline-block}
+/* KAPANIS SERIDI - panelde KALICI. Sayilari latch'ten okunur. */
+.dkap{background:#1a1526;border:1px solid #35264d;border-radius:8px;
+padding:10px 13px;margin-bottom:13px;font-size:12.5px;color:#c9b8e8}
+.dkap b{color:#d9c8f8}
+.dkap code{font-size:12px;color:var(--mor)}
+.dt{display:none;padding:0 13px 13px;border-top:0.5px solid var(--cz)}
+.m.ac .dt{display:block}.m.ac{border-color:#3d4753}
+.gr{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:11px}
+/* *** min-width:0 OLMADAN ALTTAKI overflow-x KAGIT UZERINDE KALIR. ***
+   (12.08.2026, EK-267 - iPhone Safari'de sahada bulundu.)
+   Bir grid izinin ortulu asgari genisligi `auto`dur, yani ICERIGININ
+   min-content'i kadar kuculebilir - daha az degil. Tablo
+   `white-space:nowrap` tasidigi icin min-content'i 435px; iz 328px'lik
+   kaba sigmak yerine 435'e BUYUDU, tablo da izi doldurdu. Sonuc:
+   `overflow-x:auto` KAYDIRACAK BIR SEY BULAMADI (element icerigi kadar
+   genisti) ve tasan kisim `.m{overflow:hidden}` ile KIRPILDI.
+   Kirpilan yalniz tablo degildi: ayni `.bl` icindeki aciklama
+   paragrafi da 435px'e uzayip ekran disinda kaldi.
+   Olculdu: .gr izi 434.562px, kap 328px, govde tasmasi YOK (0 element)
+   - yani hata sayfa genisliginde degil, IZ genisligindeydi. */
+.gr>*{min-width:0}
+.bl h4{margin:0 0 5px;font-size:10.5px;color:var(--sn);text-transform:uppercase;
+letter-spacing:.5px}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{text-align:left;color:var(--sn);font-weight:400;font-size:11px;padding:5px 10px;
+text-transform:uppercase}
+td{padding:6px 10px;border-top:0.5px solid #222932}
+tbody tr:hover td,table tr:hover td{background:var(--k2)}
+.mk{font-weight:500}
+.p{color:var(--mv)}
+.o{color:var(--sn)}
+.T{color:var(--ye);font-weight:500}.F{color:var(--kr);font-weight:500}.B{color:var(--sn)}
+.deg{background:#1a1526;border:0.5px solid #35264d;border-radius:8px;padding:9px 11px}
+.eff{color:var(--mor);font-weight:500}
+.wf{color:var(--sa);font-size:11px}
+/* 13 AILE IZGARASI (EK-254) - gorsel kirlilik YOK: yeni kutu, yeni
+   kolon, yeni renk yok. Oynanamayan satir SOLUKLASIR, o kadar.
+
+   *** SINIF ADI CAKISMASI - HIZAYI BOZAN SEY BUYDU (10.08, EK-255) ***
+   Soluk satira `.sk` demistim. O ad ZATEN VARDI: 844. satirda
+   `.sk{display:flex;...}` (skor girisi kutusu). Sonuc: her soluk <tr>
+   `display:flex` aldi ve TABLODAN DUSTU - kolon genisligi paylasimindan
+   cikti, hucreler sola kaydi.
+   OLCULDU (tarayicida, tahminle degil): soluk satir x=30 disp=flex,
+   normal satir x=24 disp=table-row.
+   ILK TESHISIM YANLISTI: "opacity <tr>'yi ayri katmana aliyor" dedim,
+   opacity'yi kaldirdim, HIZA DUZELMEDI - cunku sebep o degildi.
+   Kendi eklediginiz sinif adinin BOSTA oldugunu VARSAYMA; ara.
+   Ad artik izgaraya ozel: `.izsk`. */
+.izsk td{color:#5b6472}
+.yok{color:var(--sn);font-style:italic;font-weight:400}
+.fr{color:var(--sa);font-size:10px;border:1px solid var(--sa);
+    border-radius:4px;padding:0 3px;margin-left:4px;vertical-align:1px}
+.izn{color:var(--sn);font-size:11px;margin-top:7px}
+.art{background:#12171e;border-radius:8px;padding:9px 11px;font-size:11.5px;
+color:#aab6c6;line-height:1.6}
+.gizli{display:none}
+/* *** ACILIR ISARETI - TEK KURAL, masaustu + telefon (P116-D2 D3). ***
+   Tum katlilar native <details>: klavyeyle acilir, baslik satirinin tamami
+   tiklanir. Solda ok: kapali ▸, acik ▾ (donme). "+"/"-" KALKTI.
+   Hareket azaltilmissa donme gecisi YOK (olcum de gecisi beklemez). */
+details>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:6px;
+border-radius:6px}
+details>summary::-webkit-details-marker{display:none}
+details>summary::before{content:"\25B8";flex:none;width:14px;text-align:center;
+font-size:15px;line-height:1;color:var(--sn);transition:transform .15s ease}
+details[open]>summary::before{transform:rotate(90deg)}
+details>summary:hover,details>summary:active{background:var(--k2)}
+@media(prefers-reduced-motion:reduce){details>summary::before{transition:none}}
+details>summary>h4,details>summary>h5{margin:0}
+.bl>summary,.bl details>summary{margin-bottom:5px}
+.izh{color:var(--sn);font-size:11px;margin-top:7px}
+.gr>.bl:first-child>details{margin-top:11px}
+.dt>details.bl{margin-top:12px}
+.izh+.izn{margin-top:2px}
+.dip{margin-top:30px;padding-top:13px;border-top:0.5px solid var(--cz);
+color:var(--sn);font-size:11.5px;line-height:1.75}
+.dip b{color:var(--tx)}
+#kutu{position:fixed;right:12px;bottom:12px;z-index:50;background:var(--k1);
+border:0.5px solid #1f6feb;border-radius:12px;padding:11px 13px;max-width:92vw;
+width:400px}
+#kutu h5{margin:0;font-size:11px;color:var(--mv);text-transform:uppercase;
+cursor:pointer;display:flex;align-items:center;gap:6px;min-height:30px;
+font-weight:500}
+#kgov{margin-top:6px}
+#kutu.kk #kgov{display:none}
+.kok{margin-left:auto;width:14px;height:14px;position:relative}
+.kok::before{content:"";position:absolute;left:2px;top:3px;width:7px;height:7px;border-right:1.5px solid var(--mv);border-bottom:1.5px solid var(--mv);transform:rotate(-135deg);transition:transform .15s ease}
+#kutu.kk .kok::before{transform:rotate(45deg);top:1px}
+#kutu textarea{width:100%;height:104px;background:var(--bg);border:0.5px solid var(--cz);
+color:var(--tx);border-radius:8px;padding:8px;font:12px/1.5 monospace}
+#kutu .sr{display:flex;gap:6px;margin-top:6px}
+/* TUR BUTUNLUGU SERIDI (EK-319): eksik bir tur YAYINLANMAZ, ama
+   panel yerelde tazelenir - ve ustunde NE EKSIK oldugu yazar.
+   Kirmizi ve en ustte: 01.09'da eksik veri "tam" gibi gorunmustu. */
+.tbut{background:#2a1416;border:1px solid #7f2a2f;border-radius:8px;
+padding:10px 13px;margin-bottom:13px;font-size:12.5px;color:#ffb3b8}
+.tbut b{color:#ff7b85}
+.nojs{background:#1a1526;border:0.5px solid #35264d;border-radius:8px;
+padding:9px 12px;margin-bottom:13px;font-size:12px;color:#c9b8e8}
+/* TELEFON YATAY / DAR TABLET (P116-D3 M4, 761-1100 px; iPhone 17 yatay ~874):
+   masaustu tablolari (tum sutunlar) ALT ALTA, tek kolon. 1101+ AYNEN. */
+@media(min-width:761px) and (max-width:1100px){.gr{grid-template-columns:1fr}}
+@media(max-width:760px){
+ .gr{grid-template-columns:1fr}
+ .mb{flex-wrap:wrap}
+ .rz{width:100%;justify-content:flex-start;margin-top:2px}
+ .egw{margin-left:0;justify-content:flex-start}
+ .wrap{padding:14px 10px 80px}
+ /* Sabit kutu 400px'ti ve mobil karsiligi YOKTU: telefonda ekranin
+    yarisini kaplayip listeyi blokluyordu. Alt sayfaya donusuyor. */
+ #kutu{left:10px;right:10px;bottom:10px;width:auto;max-width:none}
+ #kutu textarea{height:84px}
+ /* Dokunmatik hedefler: parmak ucu ~44px. PNL-8 (EK-471): eskiden ardindan
+    `.fsat button` icin 40 px kurali geliyordu ve ozgulugu (0,1,1) `.cip`i (0,1,0)
+    EZIYORDU - filtre cubugundaki cipler 40 px kaliyordu. Tek sabit, iki blok. */
+ .cip,.tab{min-height:44px;display:inline-flex;align-items:center}.adim button,.fsat button,.fsat select,.fsat input:not([type=checkbox]){min-height:44px}
+ /* *** KART TELEFONDA (P116-C EK-413 -> P116-D EK-414 -> P116-D2 EK-415). ***
+    KURAL (sicil 189): telefonda BICIM degisir, ICERIK GIZLENMEZ - masaustunde
+    gorunen her deger telefonda da gorunur (yoksa "—"); katli <details> gizli
+    sayilmaz. P116-D'nin "en fazla 4 sutun" kurali IPTAL: 13 ailede p_cal ve
+    oran KAYBOLUYORDU. Tablo satiri iki satirlik IZGARA: ust = ad (+ yayin),
+    alt = 4 sabit, hizali sutun (p_cal · piyasa · oran · sonuc); sutun
+    basliklari blok basinda BIR kez (baslik satiri AYNI izgarada). AYNI DOM -
+    masaustu ve telefon degerleri ayni hucrelerden. Kaynak rozeti mevcut
+    `title="kaynak: ..."`dan (P PIYASA · PY PIYASA_YEDEK · PL PIYASA_LAMBDA ·
+    M MOTOR); kucuk harfli kaynak yazisi rozetle AYNI bilgi. */
+ .dt{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+ .m.ac .dt{display:flex;flex-direction:column}
+ .dt td,.dt th,.dt .art,.dt .izn,.dt .izh,.dt h4,.dt .wf,.dt .fr{font-size:13px}
+ /* *** ANALIZ BIR ARADA (P116-D3 M3, sicil 192). *** Her satir TEK satir:
+    Tahmin kolu [isaret][etiket][market][yayin %+rozet][p_cal][piyasa][oran],
+    13 aile [isaret][secim][p_cal][piyasa][oran]. SONUC sutunu satir basinda
+    ISARET (order:-1; bekliyor isaretsiz). Sayi hucreleri SABIT genislik +
+    nowrap + tabular-nums -> satirlar ve blok basindaki TEK baslik satiri
+    hizali; yalniz etiket/ad hucresi sarar. 13 ailede AILE hucresi DUSER:
+    metni SECIM'in on eki (bekci: test_M3_AILE_ON_EK); HESAPLANMADI satirinda
+    secim "HESAPLANMADI" oldugu icin AILE KALIR; fren rozeti secime tasinir. */
+ .gr>.bl>table,.gr>.bl>table>tbody{display:block}
+ .gr>.bl>table tr{display:flex;align-items:baseline;gap:0 4px;padding:7px 1px;
+  border-bottom:0.5px solid var(--cz)}
+ .gr>.bl>table td,.gr>.bl>table th{display:block;padding:0;border:0;min-width:0}
+ .gr>.bl>table tr:first-child{padding:0 1px 5px}
+ .gr>.bl>table :is(td,th):last-child{order:-1;flex:0 0 12px;text-align:center}
+ .gr>.bl>table th:last-child{visibility:hidden}
+ .gr>.bl>table td:last-child>.B{visibility:hidden}
+ .gr>.bl>table :is(td,th):is(.p,.o):not(:first-child),.gr>.bl>table th:nth-child(n+3){
+  flex:0 0 auto;white-space:nowrap;text-align:right;font-size:12px}
+ .gr>.bl:first-child>table :is(td,th):nth-child(1){flex:0 0 auto;max-width:58px;
+  overflow-wrap:normal;font-size:12px}
+ .gr>.bl:first-child>table :is(td,th):nth-child(2){flex:1 1 0;font-size:13px}
+ .gr>.bl:first-child>table :is(td,th):nth-child(3){width:60px}
+ .gr>.bl:first-child>table :is(td,th):nth-child(4){width:40px}
+ .gr>.bl:first-child>table :is(td,th):nth-child(5){width:36px}
+ /* PNL-12 (EK-471): Oran basligi 33 px, hucre 30 px idi - 390/360'ta "Oran" KESILIYORDU
+    (olculdu 26.10, scrollWidth 33 > clientWidth 30). Uc yerde AYNI genislik. */
+ .gr>.bl:first-child>table :is(td,th):nth-child(6){width:34px}
+ .gr>.bl:nth-child(2)>table tr:not(:has(.yok)) :is(td,th):first-child{display:none}
+ .gr>.bl:nth-child(2)>table :is(td,th):nth-child(2){flex:1 1 0;font-size:13px}
+ .gr>.bl:nth-child(2)>table tr:has(.yok) td:first-child{flex:0 1 auto}
+ .gr>.bl:nth-child(2)>table :is(td,th):nth-child(3){width:60px}
+ .gr>.bl:nth-child(2)>table :is(td,th):nth-child(4){width:40px}
+ .gr>.bl:nth-child(2)>table :is(td,th):nth-child(5){width:36px}
+ .gr>.bl:nth-child(2)>table :is(td,th):nth-child(6){width:34px}
+ /* GORUNUM-2 ADIM 1: Piyasa sutunu basilmayan kartta (`table.pyk`) Oran 5. sutun -
+    genisligi Piyasa'li kartla AYNI (34 px - PNL-12), hiza degismez. */
+ .gr>.bl>table.pyk :is(td,th):nth-child(5){width:34px}
+ .gr>.bl:nth-child(2)>table tr:has(td:first-child .fr) td.mk::after{content:"fren";
+  color:var(--sa);font-size:12px;border:1px solid var(--sa);border-radius:4px;
+  padding:0 3px;margin-left:4px;font-weight:400}
+ .gr>.bl>table td:nth-child(3) i{display:none}
+ .gr>.bl>table td[title]::after{font-size:12px;font-weight:600;
+  margin-left:3px;padding:0 3px;border-radius:4px;border:0.5px solid var(--cz);
+  color:var(--sn)}
+ .gr>.bl>table td[title="kaynak: PIYASA"]::after{content:"P"}
+ .gr>.bl>table td[title="kaynak: PIYASA_YEDEK"]::after{content:"PY"}
+ .gr>.bl>table td[title="kaynak: PIYASA_LAMBDA"]::after{content:"PL"}
+ .gr>.bl>table td[title="kaynak: MOTOR"]::after{content:"M"}
+ /* GORUNUM-2 ADIM 3: telefonda yildizli satirin etiketi kisa ("⭐ En olası" - rozet
+    zaten "oynanabilir" der) + kaynak rozetlerinin TEK SATIR lejandi (Tahmin kolu
+    altinda, CSS - kart basina HTML YOK; metin KAYNAK_KISA + KAYNAK_GORUNEN). */
+ .gr>.bl:first-child>table td.o>b{display:none}
+ .gr>.bl:first-child>table td.o:has(>b){max-width:none;white-space:nowrap}
+ .gr>.bl:first-child>table::after{content:'rozet: P Piyasa · PY Piyasa (yedek bülten) · PL Piyasa (tahmini, oran yok) · M Model (piyasa yok) · ≈ adil oran (1/yayın)';display:block;
+  padding-top:6px;font-size:12px;color:var(--sn);text-align:left;white-space:normal}
+ /* SIRA (T3): Tahmin -> 13 aile (+ Model ayrintisi, KATLI Deger kolu - K6
+    EK-471) -> BAGLAM (yayin + takim kutulari -> son 10 -> ikili -> nasil
+    okunur) -> notlar. Izgara ve sol blok `display:contents`: ogeler .dt'nin
+    sutun-flex ogesi. Masaustu sirasi DEGISMEZ. */
+ .gr,.gr>.bl:first-child{display:contents}
+ .gr>.bl:first-child>h4,.gr>.bl:first-child>table{order:1}
+ .gr>details.bl{order:3}
+ .dt>.bgl{order:4}
+ .dt>details.bl{order:5}
+ /* Dokunma hedefi >= 44 px (T5) - olcum HAM. */
+ .dt summary{min-height:44px}.sk input{min-height:44px}
+ /* Kart ici metin >= 12 px (T6) - rozetler dahil. */
+ .no,.no i,.mt,.mt2,.ux,.et,.sk span,.sbac,.skom,.sort,.synot{font-size:12px}
+ /* Ust ozet: 2'li sira, rakam kuculur ama KIRILMAZ (D1). */
+ .ist{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .kutu b{font-size:clamp(15px,5.4vw,21px)}
+ th,td{padding:7px 9px}
+ /* Kart basligi: uzun takim adlari yan yana sigmiyordu. */
+ .ad{white-space:normal;line-height:1.3}
+ .ok{position:absolute;right:11px;top:13px}
+ .mb{position:relative;padding-right:34px}
+}
+/* P119-B gezinme seridi - mobil ana blogun SONRASINDA (test_KAYNAK_EK267 ilk mobil blogu okur) */.syf{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin:12px 0 4px;font-size:14px}.syf a,.syf b{display:inline-flex;align-items:center;min-height:36px;padding:4px 10px;border:0.5px solid var(--cz);border-radius:8px;text-decoration:none;color:var(--tx);white-space:nowrap}.syf b{background:var(--k2);font-weight:600}.syf i{font-style:normal;color:var(--sn);margin-left:4px;font-variant-numeric:tabular-nums}.syfa{color:var(--sn);margin-left:6px}.syfn{font-size:13px;color:var(--sn);margin:2px 0 10px}@media(max-width:760px){.syf a,.syf b{min-height:44px}}
+/* P116-E: dokunmatik genis ekran (pointer:coarse, 761+) - mobil kurallarin AYNI sabitleri */@media(pointer:coarse) and (min-width:761px){.dt td,.dt th,.dt .art,.dt .izn,.dt .izh,.dt h4,.dt .wf,.dt .fr{font-size:13px}.dt summary{min-height:44px}.sk input{min-height:44px}.no,.no i,.mt,.mt2,.ux,.et,.sk span,.sbac,.skom,.sort,.synot{font-size:12px}.cip,.tab{min-height:44px;display:inline-flex;align-items:center}.adim button,.fsat button,.fsat select,.fsat input:not([type=checkbox]){min-height:44px}}.m{content-visibility:auto;contain-intrinsic-size:auto 110px}.gunsuz .no i{opacity:1;color:var(--tx);font-weight:600}.istd{margin:-6px 0 14px}.istd>summary{color:var(--sn);font-size:12.5px;min-height:32px}.istd>.ist{margin:8px 0 0;opacity:.8}.dgk{margin-top:8px}.okl{color:var(--mv);white-space:nowrap}.kn{margin-top:8px}.dip>details.kt{margin-top:10px}.kutu small{display:block;color:var(--sn);font-size:11px;line-height:1.35;margin-top:2px}.istb{display:none}.izsk td,.sbac.sy{color:#7d8899;font-style:italic}td.o>i{display:block;font-style:normal;font-size:10.5px;color:var(--sn);white-space:nowrap}td.o>i::before{content:'adil '}.adl{font-size:11.5px;color:var(--sn);white-space:nowrap;align-self:center}.mb:focus-visible{outline:2px solid var(--mv);outline-offset:-2px}.no .kb{display:block;font-weight:400;font-size:10.5px;color:var(--mv);white-space:nowrap}.fbac{display:none}.modk>summary{display:none}.istm{margin:-6px 0 14px}.istm>summary{color:var(--sn);font-size:12.5px;min-height:32px}.istm>.ist{margin:8px 0 0;opacity:.8}.prf{margin:-6px 0 14px}.prf>summary{color:var(--sn);font-size:12.5px;min-height:32px}.prfn{color:var(--sn);font-size:11.5px;margin:6px 0}.prfn b{color:var(--tx)}.prfk table{width:auto;font-size:12px;font-variant-numeric:tabular-nums}.prfk th,.prfk td{padding:4px 9px;white-space:nowrap;text-transform:none}.prfk td i{font-style:normal;color:var(--sn);font-size:11px}.prfk td.az{opacity:.45}.ux.acik,.et.acik,.fr.acik,.ux.tts{white-space:normal}.ux.acik::after,.et.acik::after,.fr.acik::after{content:' \2014  ' attr(title)}@media(max-width:760px){.istb{display:flex;align-items:center;justify-content:center;min-height:44px;border:0.5px dashed var(--cz);border-radius:10px;color:var(--mv);font-size:13px;cursor:pointer}.istb::after{content:' \25B8'}#istc:checked~.ist .istb::after{content:' \25BE'}#istc:not(:checked)~.ist>.kutu:nth-child(n+4),#istc:not(:checked)~.istd,#istc:not(:checked)~.prf,#istc:not(:checked)~.istm{display:none}.prf>summary,.istm>summary{min-height:44px}.modk>summary{display:flex;min-height:44px;padding:0 10px;margin-bottom:8px;border:0.5px solid var(--cz);border-radius:10px;font-size:12.5px;color:var(--sn)}.kutu{padding:6px 10px}.kutu b{line-height:1.25}.kutu span,.kutu small{line-height:1.3}.kutu .ack{display:none}.kutu.acik::after{content:attr(title);display:block;font-size:12px;color:var(--tx);margin-top:4px;white-space:normal}.fbar{position:sticky;top:0;z-index:20;box-shadow:0 6px 10px -6px #000;padding:6px 8px;margin-bottom:6px}.fbar.genis{padding:11px 12px}.ist{margin-bottom:10px}#liste>.gun:first-child{margin-top:4px}.sonuc{margin-bottom:6px}.fbar:not(.genis)>.tabs,.fbar:not(.genis)>.fsat~.fsat,.fbar:not(.genis) #fl,.fbar:not(.genis) #sr,.fbar:not(.genis) #mfb{display:none}.fbar:not(.genis)>.mpan{display:none!important}.fbar.genis{max-height:calc(100vh - 8px);overflow-y:auto}.fbac{display:inline-flex;align-items:center;color:var(--mv)}.fbac::after{content:' \25BE'}.fbar.genis .fbac::after{content:' \25B4'}.wrap{padding-top:8px}h1{font-size:18px;margin-bottom:2px}.alt{margin-bottom:8px}.uyari,.dkap{font-size:12px;line-height:1.35;padding:6px 10px;margin-bottom:8px}.syfn{font-size:12px;line-height:1.35;margin-bottom:4px}.kutu small{line-height:1.25}.prfk table{width:100%;table-layout:fixed}.prfk th,.prfk td{white-space:normal;overflow-wrap:anywhere;padding:4px 3px}.prfk th:first-child{width:22%}.gr>.bl>table td.o>i::before{content:'\2248'}.dt td.o>i{font-size:12px}.no .kb,.adl{font-size:12px}}@media(pointer:coarse) and (min-width:761px){.dt td.o>i{font-size:12px}.no .kb,.adl{font-size:12px}.istm>summary{min-height:44px}}@media(min-width:761px) and (max-width:1280px){.no .kb,.adl{font-size:12px}}.lmb{border-bottom:1px dotted var(--sn);cursor:help}.lmb.acik::after{content:attr(title);display:block;white-space:normal;overflow-wrap:anywhere;font-size:12px;color:var(--tx);margin:3px 0 1px}.mdy{margin-top:8px;font-size:12px;color:var(--sn);display:grid;gap:3px;overflow-wrap:anywhere}.mdy b{color:var(--tx);font-weight:600}.mdy .fr{margin-left:4px}@media(max-width:760px){.mdy{font-size:13px}.gr>.bl:first-child>table td.gvn{flex:1 1 100%;max-width:none;width:auto}}.pek .pekn{color:var(--sn);font-size:11.5px;margin:6px 0}.pekt{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}.pekt th{text-align:left;font-weight:600;padding:6px 10px 6px 0;vertical-align:top;white-space:nowrap;width:1%;text-transform:none}.pekt th small{display:block;font-weight:400;color:var(--sn);font-size:11px}.pekt td{padding:4px 0;border-bottom:0.5px solid var(--cz)}.pks{display:inline-block;margin:2px 6px 2px 0;padding:2px 7px;border:0.5px solid var(--cz);border-radius:7px;white-space:nowrap}.pks b{font-weight:600;margin:0 4px}.pks i{font-style:normal;color:var(--sn);font-size:11px;margin-left:4px}.pks i::before{content:'adil '}.pks.eo{border-color:var(--mv);box-shadow:inset 0 0 0 1px var(--mv)}.pks.kz{background:color-mix(in srgb,var(--ye) 22%,transparent)}.prfk tr.pekp th{font-weight:400}@media(max-width:760px){.pekt,.pekt tbody,.pekt tr,.pekt th,.pekt td{display:block;width:auto}.pekt th{padding:8px 0 2px;white-space:normal}.pekt th small,.pks i,.pek .pekn{font-size:12px}.pks{padding:4px 8px;margin:3px 6px 3px 0}}.bgl{margin-top:13px;padding-top:11px;border-top:0.5px dashed var(--cz);display:grid;gap:11px;min-width:0}.bgl>h4{margin:0}.bgpy{font-size:13px;color:var(--sn)}.bgpy b{color:var(--mv);font-weight:600;font-variant-numeric:tabular-nums}.bgpp{display:inline-block;white-space:nowrap}.bgtl{display:grid;grid-template-columns:1fr 1fr;gap:12px}.bgts>summary{flex-wrap:wrap;color:var(--sn);font-size:13px;min-height:32px}.bgsr{margin-left:auto;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;color:var(--tx)}.bgsr>span{white-space:nowrap}.bgsr i{display:inline-grid;place-items:center;width:20px;height:20px;margin-left:3px;border-radius:5px;font-size:12px;font-weight:700;font-style:normal;color:var(--bg)}.bgsr i.g{background:var(--ye)}.bgsr i.b{background:#9aa6b4}.bgsr i.m{background:var(--kr)}details.bgts[open]>summary>.bgsr{display:none}.bgts>.bgtl{margin-top:10px}.bgtk{background:var(--k2);border:0.5px solid var(--cz);border-radius:10px;padding:12px;display:grid;gap:10px;min-width:0}.bgtb{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.bgtk h5{margin:0;font-size:14px;font-weight:600}.bgtk h5 em{font-style:normal;font-weight:400;color:var(--sn);font-size:12px;margin-left:6px;white-space:nowrap}.bgtk .bgtb>h5{margin-right:auto}.bgfo{display:flex;gap:4px;align-items:center}.bgfo small{color:var(--sn);font-size:11px;margin-right:3px}.bgc{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:5px;font-size:11px;font-weight:700;color:var(--bg)}.bgg{background:var(--ye)}.bgb{background:#9aa6b4}.bgm{background:var(--kr)}.bgsa{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0;font-size:13px;font-variant-numeric:tabular-nums}.bgsa dt{color:var(--sn)}.bgsa dd{margin:0}.bgsa dd i{font-style:normal;color:var(--sn);white-space:nowrap}.bgsy{display:grid;grid-template-columns:minmax(0,1.3fr) repeat(3,minmax(0,1fr));gap:6px 8px;font-size:13px;font-variant-numeric:tabular-nums;align-items:center}.bgsy>span:nth-child(-n+4){color:var(--sn);font-size:11.5px}.bgsy>span:nth-child(4n+1){color:var(--sn)}.bgv{display:grid;gap:3px}.bgdt{--d:6px;display:block;height:var(--d);width:min(calc(var(--n)*(var(--d) + 2px)),100%);background:linear-gradient(to right,var(--mv) calc(var(--x)*100%/var(--n)),var(--cz) 0);-webkit-mask:repeating-linear-gradient(to right,#000 0 calc(100%/var(--n) - 2px),transparent 0 calc(100%/var(--n)));mask:repeating-linear-gradient(to right,#000 0 calc(100%/var(--n) - 2px),transparent 0 calc(100%/var(--n)))}.bgy{color:var(--text-warning);font-size:11px}.bgdd{border-top:0.5px solid var(--cz);padding-top:8px}.bgdd summary{cursor:pointer;color:var(--sn);font-size:13px;min-height:32px;display:flex;align-items:center}.bgik{display:grid;grid-template-columns:1fr 1fr;gap:18px}.bgli{width:100%;max-width:640px;margin-top:6px;table-layout:fixed;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}.bgik .bgli{max-width:none}.bgli caption{text-align:left;font-weight:600;padding:2px 4px 4px}.bgli th{color:var(--sn);font-size:11.5px;font-weight:400}.bgli td,.bgli th{padding:6px 4px;border-bottom:0.5px solid var(--cz);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bgli td:nth-child(1),.bgli th:nth-child(1){width:76px;color:var(--sn)}.bgli td:nth-child(2),.bgli th:nth-child(2){text-align:right}.bgli td:nth-child(3),.bgli th:nth-child(3),.bgli td:nth-child(4),.bgli th:nth-child(4){width:40px;text-align:center}.bgli td:nth-child(3){color:var(--sn)}.bgli td:nth-child(4){font-weight:700}.bgli td:nth-child(6),.bgli th:nth-child(6){width:26px}.bgli td:first-child i{font-style:normal}.bgli td:last-child i{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:5px;font-size:11px;font-weight:700;font-style:normal;color:var(--bg)}.bgli i.g{background:var(--ye)}.bgli i.b{background:#9aa6b4}.bgli i.m{background:var(--kr)}.bgli tr.bge{opacity:.45}.bgoz{font-size:13px;color:var(--sn);margin:4px 0 6px}.bgoz b{color:var(--tx)}@media(max-width:760px){.bgtl,.bgik{grid-template-columns:1fr}.bgik{gap:12px}.bgli td:nth-child(1),.bgli th:nth-child(1){width:44px}.bgli td:nth-child(3),.bgli th:nth-child(3),.bgli td:nth-child(4),.bgli th:nth-child(4){width:30px}.bgli td:nth-child(6),.bgli th:nth-child(6){width:24px}.bgli td,.bgli th{padding:6px 3px}.bgli th{font-size:13px}.bgli td:last-child i{font-size:13px}.bgli td:first-child i{display:block;font-size:12px;color:var(--sn)}.bgli td:first-child i>span{display:none}.bgli td:nth-child(2),.bgli td:nth-child(5){white-space:normal;overflow-wrap:anywhere}.bgdd summary,.bgts>summary{min-height:44px}.bgpl{display:block}.bgsr{margin-left:0;flex-basis:100%}.bgsy>span:nth-child(-n+4),.bgy,.bgfo small,.bgtk h5 em,.bgc{font-size:13px}.bgdt{--d:5px}}@media(pointer:coarse) and (min-width:761px){.bgli th{font-size:13px}.bgli td:last-child i{font-size:13px}.bgdd summary,.bgts>summary{min-height:44px}.bgsy>span:nth-child(-n+4),.bgy,.bgfo small,.bgtk h5 em,.bgc{font-size:13px}}.bgpp small{color:var(--sn);font-size:12px;font-weight:400}.bgdn{font-size:13px;color:var(--sn)}.bgdn b{color:var(--tx);font-weight:600;white-space:nowrap}.bgdn i{display:block;font-style:normal;font-size:12px}.bglp{font-size:13px;color:var(--sn);margin:6px 0}.bglp b{color:var(--tx)}.bglp i{font-style:normal}.bglb{width:100%;max-width:640px;table-layout:fixed;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums;margin-top:6px}.bglb caption{text-align:left;font-weight:600;padding:2px 4px 4px}.bglb th,.bglb td{padding:5px 3px;border-bottom:0.5px solid var(--cz);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bglb th{color:var(--sn);font-weight:400;font-size:12px}.bglb td:nth-child(2),.bglb th:nth-child(2){text-align:left}.bglb th:nth-child(1){width:26px}.bglb th:nth-child(n+3):nth-child(-n+6){width:28px}.bglb th:nth-child(7){width:48px}.bglb th:nth-child(8){width:30px}.bglb th:nth-child(9){width:66px}.bglb td:nth-child(8){font-weight:700}.bglb td:last-child i{font-style:normal;font-weight:700;font-size:12px}.bglb i.g{color:var(--ye)}.bglb i.b{color:#9aa6b4}.bglb i.m{color:var(--kr)}.bglb tr.bgvu td{background:var(--bg-accent);color:#cae2ff;font-weight:600}.bglb tr.z1 td:first-child{box-shadow:inset 3px 0 #3fb950}.bglb tr.z2 td:first-child{box-shadow:inset 3px 0 #58a6ff}.bglb tr.z3 td:first-child{box-shadow:inset 3px 0 #a371f7}.bglb tr.z4 td:first-child{box-shadow:inset 3px 0 #d29922}.bglb tr.z5 td:first-child{box-shadow:inset 3px 0 #f0883e}.bglb tr.z6 td:first-child{box-shadow:inset 3px 0 #f85149}.bglb tr.z7 td:first-child{box-shadow:inset 3px 0 #39c5cf}.bglb tr.z8 td:first-child{box-shadow:inset 3px 0 #8b97a8}.bglz{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--sn);margin-top:6px}.bglz i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}.bglz i.z1{background:#3fb950}.bglz i.z2{background:#58a6ff}.bglz i.z3{background:#a371f7}.bglz i.z4{background:#d29922}.bglz i.z5{background:#f0883e}.bglz i.z6{background:#f85149}.bglz i.z7{background:#39c5cf}.bglz i.z8{background:#8b97a8}@media(max-width:760px){.bglb th:nth-child(1){width:22px}.bglb th:nth-child(n+3):nth-child(-n+6){width:22px}.bglb th:nth-child(7){width:40px}.bglb th:nth-child(8){width:26px}.bglb th:nth-child(9){width:62px}.bglb th,.bglb td{padding:5px 1px;font-size:12px}}.bgsk{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 2px}.bgsk button{padding:5px 12px;min-height:32px;border-radius:16px;border:0.5px solid var(--cz);background:var(--k2);color:var(--sn);font:inherit;font-size:13px;cursor:pointer}.bgsk button.on{background:var(--bg-accent);border-color:#1f6feb;color:#cae2ff}.bglb.bgld td:nth-child(8){font-weight:400}.bglb.bgld td:nth-child(9){font-weight:700}.bglb.bgld th:nth-child(8){width:36px}.bglb.bgld th:nth-child(9){width:34px}.bgtp{width:100%;max-width:640px;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums;margin:2px 0 6px}.bgtp th,.bgtp td{padding:4px 5px;border-bottom:0.5px solid var(--cz);text-align:center;white-space:nowrap}.bgtp th{color:var(--sn);font-weight:400;font-size:12px}.bgtp td:first-child{text-align:left;color:var(--sn)}.bgtp td.bgus{color:var(--ye);font-weight:600}.bgtp td.bgal{color:var(--kr);font-weight:600}.bgtp td.bgus::after{content:'\25B2';font-size:9px;margin-left:2px;vertical-align:1px}.bgtp td.bgal::after{content:'\25BC';font-size:9px;margin-left:2px;vertical-align:1px}.bglb i.m{background:none;border:0;border-radius:0}@media(max-width:760px){.bgsk button{min-height:44px}.bgtp th,.bgtp td{padding:4px 2px;font-size:12px}.bgtp th,.bgtp td:first-child,.bgtp td:nth-child(2){white-space:normal}.bgtp td{overflow-wrap:normal;word-break:normal}.bgtp th{text-transform:none;letter-spacing:0;overflow-wrap:normal;word-break:normal}.bgtp th:nth-child(2){white-space:nowrap}.bglb.bgld th:nth-child(8){width:30px}.bglb.bgld th:nth-child(9){width:28px}}@media(pointer:coarse) and (min-width:761px){.bgsk button{min-height:44px}}.kst{flex:0 1 auto;min-width:0;display:flex;gap:14px;align-items:flex-start;font-size:12px;color:var(--sn);font-variant-numeric:tabular-nums}.kta{min-width:0}.kta table{width:auto;border-collapse:collapse;font-size:12px}.kta th,.kta td{padding:1px 4px;border:0;text-transform:none;white-space:nowrap;line-height:16px}.kta thead th{color:var(--sn);font-size:11px;font-weight:400;text-align:right;padding-bottom:0}.kta thead tr:first-child th{text-align:center;background:linear-gradient(var(--cz),var(--cz)) bottom/100% 1px no-repeat}.kta td{text-align:right;color:var(--tx)}.kta tbody th{text-align:left;font-size:12px;color:var(--sn);font-weight:400;max-width:8.5em;overflow:hidden;text-overflow:ellipsis}.kta tbody th b{color:var(--tx);font-weight:500;display:inline-block;min-width:2.1em}.kta tbody th i{font-style:normal}.kta .ka{border-left:0.5px solid var(--cz)}.kta td.iy{color:var(--ye);font-weight:600}.kta td.iy::before{content:'›';margin-right:1px}.kgl{color:var(--ye)}.kta tr:hover td{background:none}.kst span[title]{cursor:help}.kyok{font-size:12px;line-height:16px;color:var(--sn)}.kno{font-size:12px;line-height:16px;color:var(--sn);margin:-6px 0 12px}.kmw{display:flex;gap:12px;min-width:0}.kmi{min-width:0;display:grid;gap:2px}.kmb{display:flex;align-items:center;gap:6px;height:18px}.kmb b{color:var(--tx);font-weight:500}.kmb .bgc{width:17px;height:17px}.kmg{display:grid;grid-template-columns:auto auto auto;gap:0 8px;align-items:center;font-size:12px;line-height:15px}.kmg>span{color:var(--sn);font-size:11px;white-space:nowrap}.kmg>.bgv,.kmy>.bgv{color:var(--tx);font-size:12px;white-space:nowrap}.kmy{display:flex;gap:4px;align-items:baseline}.kmy .bgdt{display:none}.kmg .bgv{gap:1px}.kmg .bgdt{--d:4px}@media(max-width:760px){.kst{flex-basis:100%;flex-wrap:wrap;gap:8px}.kta{flex:0 0 calc(100% + 21px);margin-right:-21px}.kta table{width:100%}.kta th,.kta td{padding:1px 0 1px 6px}.kta thead tr:nth-child(2) th,.kta tbody td{text-align:center}.kta tbody th,.kta thead th:first-child{padding:1px 0}.kta td:has(+.ka),.kta th:has(+.ka){padding-right:3px}.kta .ka{padding-left:4px}.kta tbody th i{display:none}.kta:has(td.iy)::after{content:'› yeşil = bu ölçütte daha iyi olan taraf';display:block;font-size:12px;line-height:16px;color:var(--sn);white-space:normal;margin-top:3px}.kmw{flex-basis:100%;display:grid;grid-template-columns:1fr 1fr;gap:10px}.kta th,.kta td,.kta thead th,.kta tbody th,.kmg>span,.kmy,.kno{font-size:12px}}@media(max-width:420px){.kta table{display:grid;grid-template-columns:auto repeat(7,minmax(0,1fr))}.kta thead,.kta tbody,.kta tr{display:contents}.kta tr>:nth-child(2){grid-column:2}.kta tr>:nth-child(3){grid-column:3}.kta tr>:nth-child(4){grid-column:4}.kta tr>:nth-child(5){grid-column:5}.kta tr>:nth-child(6){grid-column:6}.kta tr>:nth-child(7){grid-column:7}.kta tr>:nth-child(8){grid-column:8}.kta tr>:nth-child(9){grid-column:5}.kta tr>:nth-child(10){grid-column:6}.kta tr>:nth-child(11){grid-column:7}.kta tr>:nth-child(12){grid-column:8}.kta tr>:nth-child(1){grid-column:1}.kta thead tr:first-child>*{grid-row:1}.kta thead tr:first-child>:nth-child(2){grid-column:2/4}.kta thead tr:first-child>:nth-child(3){grid-column:4/9}.kta thead tr:first-child>:nth-child(4){grid-row:5/7;grid-column:2/5;text-align:right;border-left:0;padding:2px 2px 0 0;background:linear-gradient(var(--cz),var(--cz)) top/100% 1px no-repeat}.kta thead tr:nth-child(2)>*{grid-row:2}.kta thead tr:nth-child(2)>:nth-child(n+9){display:none}.kta tbody tr:nth-child(1)>*{grid-row:3}.kta tbody tr:nth-child(2)>*{grid-row:4}.kta tbody tr:nth-child(1)>:nth-child(n+9){grid-row:5;padding-top:2px}.kta tbody tr:nth-child(2)>:nth-child(n+9){grid-row:6}.kta tbody tr::after{grid-column:1;color:var(--tx);font-weight:500;font-size:12px;line-height:16px}.kta tbody tr:nth-child(1)::after{content:'Ev';grid-row:5;padding-top:2px}.kta tbody tr:nth-child(2)::after{content:'Dep';grid-row:6}.kta tbody tr:nth-child(1)>:nth-child(n+9),.kta tbody tr:nth-child(1)::after{background:linear-gradient(var(--cz),var(--cz)) top/100% 1px no-repeat}.kta tr>:nth-child(9){border-left:0}.kta th,.kta td,.kta tbody th,.kta thead th:first-child{padding-top:0;padding-bottom:0}.kta:has(td.iy)::after{margin-top:0}.kst{gap:6px}.kmi{gap:0}}@media(pointer:coarse) and (min-width:761px){.kta th,.kta td,.kta thead th,.kta tbody th,.kmg>span,.kmy,.kno{font-size:12px}}@media(min-width:761px) and (max-width:1280px){.mb{display:grid;column-gap:11px;row-gap:8px;align-items:start}.kst{display:contents}.no{grid-area:no}.ana{grid-area:ana}.kta,.kyok{grid-area:kta}.kmw{grid-area:kmw;gap:24px}.rz{grid-area:rz;flex-direction:column;align-items:flex-end;max-width:190px}.rz .et{white-space:normal;text-align:right}.ok{grid-area:ok;margin-top:2px}.kta tbody th i{display:none}.kta th,.kta td,.kta thead th,.kta tbody th,.kmg>span,.kmy,.kno{font-size:12px}.no,.no i,.mt,.mt2,.ux,.et,.sk span,.sbac,.skom,.sort,.synot{font-size:12px}.kmb .bgc{font-size:13px}}@media(min-width:761px) and (max-width:896px){.mb{grid-template-columns:auto minmax(0,1fr) auto 16px;grid-template-areas:'no ana rz ok' 'kta kta kta kta' 'kmw kmw kmw kmw'}}@media(min-width:897px) and (max-width:1280px){.mb{grid-template-columns:auto minmax(0,1fr) auto auto 16px;grid-template-areas:'no ana kta rz ok' 'no kmw kmw rz ok'}}@media(min-width:1281px){.rz .et{max-width:120px;white-space:normal;text-align:right}.ana{min-width:auto}.rz{flex-shrink:0}.kst{flex-wrap:wrap}.no{flex-shrink:0}}@media(max-width:360px){.kmw{grid-template-columns:1fr}.egw .eg{white-space:normal}}</style></head><body><div class="wrap">
+<h1>Tahmin Paneli</h1>
+<div class="alt">MAC_BAZLI_BANKO_TARAMA v3.5 · FAZ 7 TAHMİN MODU ·
+üretim 09.12.2026 09:42 · kaynak v3_5_Test_Takip.xlsx</div>
+<details class="modk" id="modk" open><summary>Mod: tahmin · stake yok · Değer kolu kapalı</summary>
+<div class="uyari"><b>MOD: TAHMİN.</b> Stake YOK, gerçek para SINIRSIZ KAPALI
+(KURAL 12). Yüksek isabet düşük oranla gelir; isabet ≠ kâr.
+<b>Değer*</b> satırları telemetridir, bahis tavsiyesi değildir — kolun
+güncel durumu aşağıdaki şeritte.</div>
+<div class="dkap"><b>DEĞER kolu FAZ 5'te askıya alındı, 01.09.2026'da KURAL 12.2 ölçümüyle KALICI KAPANDI</b> (DEGER AVCILIGI KALICI KAPANIR · <code>c = -0.1461</code>, %95 <code>[-0.5619, +0.2974]</code> — sıfırı kapsıyor). Aşağıdaki <b>Değer*</b> değerleri <b>TARİHSEL KAYITTIR, tavsiye DEĞİLDİR</b>; varsayılan görünümde gizli, “Değer* var” filtresiyle açılır.</div></details><script>(function(){var d=document.getElementById('modk'),q=matchMedia('(max-width:760px)');function f(){d.open=!q.matches;}f();if(q.addEventListener)q.addEventListener('change',f);})();</script><input type="checkbox" id="istc" class="istc" hidden><div class="ist" style="--kmin:160px"><div class="kutu" title="maç başına tek seçim: kartın ⭐ rozeti (oranı olan marketler içinde yayın olasılığı en yüksek) · yalnız bu dönem; tüm zamanlar “Tüm göstergeler”de"><b style="">1860/2356</b><span>En olası oynanabilir ⭐ · PİYASA dönemi</span><small>%78.9 · beklenen %76.9 · fark +2.0</small></div><div class="kutu" title="sonucu beklenen maçlar · ertelenenler HARİÇ (Bekleyen sekmesinde sonda, ayrı)"><b style="">19</b><span>Bekleyen</span></div><div class="kutu" title="küçük iyidir; fark − ise yayın lehine — KUMULATIF 3831 maç / 93795 satır: model 0.2304 · piyasa 0.2172 · fark + ise piyasa daha iyi — KUM.YAYIN (PİYASA dönemi) 2359 maç: yayın 0.2076 · model 0.2202 · %95 [-0.0145, -0.0109] — sonuc_cek.brier_raporu ile aynı satırlar"><b style="">+0.0131</b><span>Brier fark · model − piyasa</span><small>%95 [+0.0114, +0.0147] · yayın − model -0.0127</small><small class="ack">küçük iyidir; fark − ise yayın lehine</small></div><div class="kutu"><b style="">3859</b><span>Analiz</span></div><div class="kutu"><b style="">3837</b><span>Sonuçlanan</span></div><div class="kutu" title="maç başına tek seçim: kartın ⭐ rozeti (oranı olan marketler içinde yayın olasılığı en yüksek) · TÜM defter"><b style="">2933/3831</b><span>En olası oynanabilir ⭐ (kart seçimi)</span><small>%76.6 · beklenen %79.1 · fark -2.5</small></div><div class="kutu"><b style="">8669/11511</b><span>Tahmin isabet</span></div><div class="kutu" title="T1+T2+T3 (en olası ayrı sayılır) · TÜM defter"><b style="">%75.3</b><span>İsabet oranı</span><small>beklenen %76.8 · fark -1.5</small></div><div class="kutu"><b style="">3125/3837</b><span>En olası (tüm 28, model)</span></div><div class="kutu" title="maç başına tek seçim: defterin EnOlasi serisi (tüm 28 market) · TÜM defter"><b style="">%81.4</b><span>En olası oranı (tüm 28, model)</span><small>beklenen %84.0 · fark -2.6</small></div><div class="kutu" title="ek marketler (İY 1X2, handikap, İY/MS, 2Y, tek/çift, aralık…): market × çizgi başına piyasanın en olası seçeneği · yalnız piyasa, model yok · KUMULATIF'e girmez"><b style="">8294/15380</b><span>Ek marketler en olası · piyasa</span><small>%53.9 · beklenen %53.0 · fark +0.9</small></div><div class="kutu"><b style="">5465/7077</b><span>Tahmin isabet · PİYASA dönemi</span></div><div class="kutu" title="T1+T2+T3 (en olası ayrı sayılır) · dönemler karışmaz"><b style="">%77.2</b><span>İsabet oranı · PİYASA dönemi</span><small>beklenen %76.6 · fark +0.7</small></div><div class="kutu" title="maç başına tek seçim (EnOlasi, tüm 28) · dönemler karışmaz"><b style="">1988/2359</b><span>En olası (tüm 28, model) · PİYASA dönemi</span><small>%84.3 · beklenen %83.3 · fark +1.0</small></div><div class="kutu" title="9 kulvarın her biri bir market grubunda en olası seçim (yayın olasılığına göre) · dönemler karışmaz"><b style="">13192/18734</b><span>Kulvar · PİYASA dönemi</span><small>%70.4 · beklenen %70.1 · fark +0.4</small></div><label for="istc" class="istb">Tüm göstergeler</label></div>
+<details class="istm"><summary>Tarihsel · MOTOR dönemi (5 kutu)</summary><div class="ist" style="--kmin:160px"><div class="kutu"><b style="">3204/4434</b><span>Tahmin isabet · MOTOR dönemi</span></div><div class="kutu" title="T1+T2+T3 (en olası ayrı sayılır) · dönemler karışmaz"><b style="">%72.3</b><span>İsabet oranı · MOTOR dönemi</span><small>beklenen %77.2 · fark -5.0</small></div><div class="kutu"><b style="">1073/1475</b><span>En olası oynanabilir ⭐ · MOTOR dönemi</span><small>%72.7 · beklenen %82.6 · fark -9.8</small></div><div class="kutu" title="maç başına tek seçim (EnOlasi, tüm 28) · dönemler karışmaz"><b style="">1137/1478</b><span>En olası (tüm 28, model) · MOTOR dönemi</span><small>%76.9 · beklenen %85.3 · fark -8.3</small></div><div class="kutu" title="9 kulvarın her biri bir market grubunda en olası seçim (yayın olasılığına göre) · dönemler karışmaz"><b style="">7630/11323</b><span>Kulvar · MOTOR dönemi</span><small>%67.4 · beklenen %72.2 · fark -4.9</small></div></div></details>
+<details class="istd"><summary>Değer kolu — kalıcı kapalı · tarihsel kayıt (3 kutu)</summary><div class="ist" style="--kmin:160px"><div class="kutu" title="maç başına en yüksek EffEV'li seçim · ort. oran 3.2"><b style="">791/2791</b><span>Değer* isabet (KAPALI kol)</span></div><div class="kutu" title="-710.0 birim / 2791 seçim · DEĞER kolu KALICI KAPANDI (KURAL 12.2), gerçek para kapalı; bu sayı TARİHSEL KAYITTIR"><b style=";color:var(--kr)">%-25.6</b><span>Değer* getiri (KAPALI kol)</span></div><div class="kutu" title="başabaş 31.2% (ort. oran 3.2) — TAHMİN oranıyla kıyaslanmaz, oran aralığı farklı"><b style=";color:var(--kr)">%28.3</b><span>Değer* oranı (KAPALI kol)</span></div></div></details>
+<details class="prf"><summary>Performans — söylenen olasılık ve tutma oranı · PİYASA dönemi (2359 maç)</summary><div class="prfn">Her hücre: <b>söylenen ort. % / tutan %</b> (n) · satır = market ailesi · yayın kaynağı, sütun = yayın olasılığı bandı. Kayıtlar kartın güven satırının havuzu (maç başına market tekil). n &lt; 30 soluk (az veri). Bu bir <b>sayımdır, hüküm değil</b> — resmi ölçü Brier. <b>Ek ·</b> satırları: ek marketlerde piyasanın en olası seçeneği (market × çizgi başına; yalnız piyasa).</div><div class="prfk"><table><tr><th>aile · kaynak</th><th><50</th><th>50–60</th><th>60–70</th><th>70–80</th><th>80–90</th><th>90+</th></tr><tr><th>1.5 · piyasa</th><td></td><td class=az>59 / 67 <i>(3 · az veri)</i></td><td>67 / 71 <i>(171)</i></td><td>75 / 75 <i>(1051)</i></td><td class=az>81 / 73 <i>(26 · az veri)</i></td><td></td></tr><tr><th>1.5 · piyasa (tahmini, oran yok)</th><td></td><td></td><td></td><td class=az>77 / 88 <i>(26 · az veri)</i></td><td>85 / 84 <i>(959)</i></td><td>91 / 89 <i>(57)</i></td></tr><tr><th>1.5 · model (piyasa yok)</th><td></td><td></td><td class=az>65 / 67 <i>(12 · az veri)</i></td><td class=az>76 / 71 <i>(14 · az veri)</i></td><td class=az>86 / 79 <i>(28 · az veri)</i></td><td class=az>91 / 92 <i>(12 · az veri)</i></td></tr><tr><th>2.5 · piyasa</th><td></td><td>55 / 55 <i>(1438)</i></td><td>64 / 65 <i>(743)</i></td><td>73 / 77 <i>(158)</i></td><td class=az>81 / 0 <i>(1 · az veri)</i></td><td></td></tr><tr><th>2.5 · model (piyasa yok)</th><td></td><td class=az>53 / 75 <i>(4 · az veri)</i></td><td class=az>68 / 75 <i>(4 · az veri)</i></td><td class=az>74 / 60 <i>(10 · az veri)</i></td><td class=az>81 / 100 <i>(1 · az veri)</i></td><td></td></tr><tr><th>3.5 · piyasa</th><td></td><td>55 / 56 <i>(761)</i></td><td>65 / 66 <i>(1022)</i></td><td>74 / 76 <i>(507)</i></td><td class=az>80 / 67 <i>(3 · az veri)</i></td><td></td></tr><tr><th>3.5 · piyasa (tahmini, oran yok)</th><td></td><td></td><td class=az>67 / 75 <i>(12 · az veri)</i></td><td class=az>75 / 64 <i>(14 · az veri)</i></td><td>82 / 83 <i>(35)</i></td><td></td></tr><tr><th>3.5 · model (piyasa yok)</th><td></td><td class=az>55 / 100 <i>(1 · az veri)</i></td><td class=az>70 / 0 <i>(1 · az veri)</i></td><td class=az>79 / 100 <i>(1 · az veri)</i></td><td class=az>85 / 100 <i>(2 · az veri)</i></td><td></td></tr><tr><th>CS · piyasa</th><td></td><td></td><td class=az>69 / 64 <i>(28 · az veri)</i></td><td>75 / 75 <i>(1673)</i></td><td>84 / 87 <i>(540)</i></td><td>91 / 95 <i>(59)</i></td></tr><tr><th>CS · model (piyasa yok)</th><td></td><td></td><td></td><td class=az>76 / 76 <i>(21 · az veri)</i></td><td class=az>86 / 96 <i>(26 · az veri)</i></td><td class=az>92 / 92 <i>(12 · az veri)</i></td></tr><tr><th>Dep 0.5 · piyasa</th><td></td><td>56 / 60 <i>(273)</i></td><td>65 / 66 <i>(677)</i></td><td>75 / 74 <i>(840)</i></td><td class=az>80 / 95 <i>(20 · az veri)</i></td><td></td></tr><tr><th>Dep 0.5 · piyasa (tahmini, oran yok)</th><td></td><td></td><td class=az>69 / 88 <i>(8 · az veri)</i></td><td>75 / 77 <i>(61)</i></td><td>84 / 83 <i>(405)</i></td><td>92 / 94 <i>(64)</i></td></tr><tr><th>Dep 0.5 · model (piyasa yok)</th><td></td><td></td><td class=az>69 / 100 <i>(1 · az veri)</i></td><td class=az>75 / 100 <i>(4 · az veri)</i></td><td class=az>85 / 80 <i>(5 · az veri)</i></td><td class=az>94 / 100 <i>(1 · az veri)</i></td></tr><tr><th>Dep 1.5 · piyasa</th><td></td><td>55 / 58 <i>(853)</i></td><td>65 / 66 <i>(848)</i></td><td>74 / 78 <i>(454)</i></td><td class=az>80 / 100 <i>(4 · az veri)</i></td><td></td></tr><tr><th>Dep 1.5 · piyasa (tahmini, oran yok)</th><td></td><td></td><td class=az>69 / 62 <i>(13 · az veri)</i></td><td>75 / 69 <i>(58)</i></td><td>83 / 86 <i>(81)</i></td><td></td></tr><tr><th>Dep 1.5 · model (piyasa yok)</th><td></td><td class=az>56 / 86 <i>(7 · az veri)</i></td><td class=az>65 / 78 <i>(9 · az veri)</i></td><td class=az>76 / 75 <i>(16 · az veri)</i></td><td class=az>86 / 92 <i>(13 · az veri)</i></td><td class=az>93 / 100 <i>(3 · az veri)</i></td></tr><tr><th>Dep İY 0.5 · piyasa</th><td></td><td>55 / 55 <i>(1404)</i></td><td>64 / 66 <i>(777)</i></td><td>72 / 72 <i>(94)</i></td><td></td><td></td></tr><tr><th>Dep İY 0.5 · model (piyasa yok)</th><td></td><td class=az>54 / 53 <i>(17 · az veri)</i></td><td class=az>65 / 71 <i>(7 · az veri)</i></td><td class=az>76 / 83 <i>(12 · az veri)</i></td><td class=az>83 / 0 <i>(2 · az veri)</i></td><td></td></tr><tr><th>Ev 0.5 · piyasa</th><td></td><td>56 / 52 <i>(60)</i></td><td>66 / 65 <i>(328)</i></td><td>75 / 75 <i>(787)</i></td><td class=az>81 / 82 <i>(22 · az veri)</i></td><td></td></tr><tr><th>Ev 0.5 · piyasa (tahmini, oran yok)</th><td></td><td></td><td class=az>69 / 40 <i>(10 · az veri)</i></td><td>76 / 80 <i>(92)</i></td><td>85 / 87 <i>(813)</i></td><td>92 / 92 <i>(186)</i></td></tr><tr><th>Ev 0.5 · model (piyasa yok)</th><td></td><td class=az>57 / 0 <i>(1 · az veri)</i></td><td class=az>68 / 100 <i>(3 · az veri)</i></td><td class=az>76 / 100 <i>(5 · az veri)</i></td><td class=az>85 / 93 <i>(29 · az veri)</i></td><td class=az>93 / 96 <i>(23 · az veri)</i></td></tr><tr><th>Ev 1.5 · piyasa</th><td></td><td>55 / 54 <i>(1243)</i></td><td>65 / 70 <i>(760)</i></td><td>74 / 75 <i>(266)</i></td><td class=az>81 / 100 <i>(1 · az veri)</i></td><td></td></tr><tr><th>Ev 1.5 · piyasa (tahmini, oran yok)</th><td></td><td></td><td class=az>68 / 69 <i>(13 · az veri)</i></td><td class=az>74 / 78 <i>(18 · az veri)</i></td><td class=az>83 / 86 <i>(21 · az veri)</i></td><td></td></tr><tr><th>Ev 1.5 · model (piyasa yok)</th><td></td><td class=az>55 / 54 <i>(13 · az veri)</i></td><td class=az>65 / 57 <i>(7 · az veri)</i></td><td class=az>76 / 67 <i>(15 · az veri)</i></td><td class=az>82 / 100 <i>(2 · az veri)</i></td><td></td></tr><tr><th>Ev İY 0.5 · piyasa</th><td></td><td>55 / 55 <i>(1623)</i></td><td>63 / 62 <i>(529)</i></td><td class=az>73 / 50 <i>(16 · az veri)</i></td><td></td><td></td></tr><tr><th>Ev İY 0.5 · model (piyasa yok)</th><td></td><td>55 / 62 <i>(34)</i></td><td>65 / 69 <i>(58)</i></td><td>74 / 73 <i>(44)</i></td><td class=az>82 / 67 <i>(9 · az veri)</i></td><td></td></tr><tr><th>İY 0.5 · piyasa</th><td></td><td class=az>59 / 50 <i>(14 · az veri)</i></td><td>67 / 70 <i>(670)</i></td><td>74 / 74 <i>(1339)</i></td><td class=az>81 / 100 <i>(4 · az veri)</i></td><td></td></tr><tr><th>İY 0.5 · model (piyasa yok)</th><td></td><td class=az>56 / 62 <i>(21 · az veri)</i></td><td>65 / 79 <i>(56)</i></td><td>75 / 69 <i>(87)</i></td><td>85 / 88 <i>(105)</i></td><td class=az>92 / 71 <i>(17 · az veri)</i></td></tr><tr><th>KG · piyasa</th><td></td><td>55 / 54 <i>(1576)</i></td><td>64 / 64 <i>(723)</i></td><td>72 / 62 <i>(56)</i></td><td></td><td></td></tr><tr><th>KG · model (piyasa yok)</th><td></td><td class=az>56 / 100 <i>(2 · az veri)</i></td><td class=az>67 / 50 <i>(2 · az veri)</i></td><td></td><td></td><td></td></tr><tr><th>MS · piyasa</th><td>43 / 46 <i>(1332)</i></td><td>55 / 56 <i>(511)</i></td><td>65 / 69 <i>(331)</i></td><td>75 / 81 <i>(126)</i></td><td></td><td></td></tr><tr><th>MS · model (piyasa yok)</th><td class=az>42 / 40 <i>(10 · az veri)</i></td><td class=az>55 / 79 <i>(14 · az veri)</i></td><td class=az>65 / 100 <i>(18 · az veri)</i></td><td class=az>74 / 69 <i>(16 · az veri)</i></td><td class=az>84 / 100 <i>(1 · az veri)</i></td><td></td></tr><tr class="pekp"><th>Ek · İY 1X2 · piyasa</th><td>42 / 42 <i>(1216)</i></td><td>54 / 65 <i>(133)</i></td><td>63 / 61 <i>(46)</i></td><td class=az>72 / 33 <i>(6 · az veri)</i></td><td></td><td></td></tr><tr class="pekp"><th>Ek · Handikaplı MS · piyasa</th><td>44 / 43 <i>(687)</i></td><td>55 / 54 <i>(862)</i></td><td>65 / 67 <i>(1065)</i></td><td>73 / 78 <i>(692)</i></td><td></td><td></td></tr><tr class="pekp"><th>Ek · İY/MS · piyasa</th><td>30 / 30 <i>(1264)</i></td><td>55 / 62 <i>(68)</i></td><td class=az>64 / 50 <i>(8 · az veri)</i></td><td></td><td></td><td></td></tr><tr class="pekp"><th>Ek · 2Y 1X2 · piyasa</th><td>40 / 42 <i>(1120)</i></td><td>54 / 56 <i>(196)</i></td><td>64 / 70 <i>(76)</i></td><td class=az>74 / 78 <i>(9 · az veri)</i></td><td></td><td></td></tr><tr class="pekp"><th>Ek · İY KG · piyasa</th><td></td><td></td><td>68 / 67 <i>(88)</i></td><td>76 / 79 <i>(968)</i></td><td></td><td></td></tr><tr class="pekp"><th>Ek · 2Y KG · piyasa</th><td></td><td>58 / 63 <i>(51)</i></td><td>67 / 67 <i>(652)</i></td><td>73 / 73 <i>(671)</i></td><td></td><td></td></tr><tr class="pekp"><th>Ek · Tek/Çift · piyasa</th><td></td><td>51 / 50 <i>(1401)</i></td><td></td><td></td><td></td><td></td></tr><tr class="pekp"><th>Ek · Toplam gol aralığı · piyasa</th><td>43 / 43 <i>(1401)</i></td><td></td><td></td><td></td><td></td><td></td></tr><tr class="pekp"><th>Ek · İY 1.5 A/Ü · piyasa</th><td></td><td>56 / 59 <i>(639)</i></td><td>64 / 66 <i>(683)</i></td><td>72 / 68 <i>(59)</i></td><td></td><td></td></tr><tr class="pekp"><th>Ek · KG × 2.5 A/Ü · piyasa</th><td>44 / 44 <i>(958)</i></td><td>54 / 55 <i>(324)</i></td><td>63 / 65 <i>(37)</i></td><td></td><td></td><td></td></tr></table></div></details>
+<nav class="syf"><a href="../index.html">Ana sayfa <i>(289)</i></a><span class="syfa">Arşiv:</span><b aria-current="page">Ara 2026 <i>(1)</i></b><a href="2026-11.html">Kas 2026 <i>(949)</i></a><a href="2026-10.html">Eki 2026 <i>(1104)</i></a><a href="2026-09.html">Eyl 2026 <i>(899)</i></a><a href="2026-08.html">Ağu 2026 <i>(510)</i></a><a href="2026-07.html">Tem 2026 <i>(107)</i></a></nav><div class="syfn">Bu sayfada <b>1</b> kart · arşiv Ara 2026 (başlama ayı, TR) · <b>arama ve filtreler yalnız bu sayfada çalışır</b></div>
+<div class="nojs" id="nojs">Filtreler için JavaScript gerekiyor — bu görüntüleyicide
+kapalı. Tüm maçlar aşağıda listeli (bekleyenler önce); detay için dosyayı
+tarayıcıda (Chrome/Safari) aç.</div>
+<div class="fbar" id="fbar" style="display:none">
+ <div class="tabs">
+  <button class="tab" data-f="durum" data-v="bek">Bekleyen</button>
+  <button class="tab" data-f="durum" data-v="bit">Sonuçlanan</button>
+  <button class="tab ye" data-f="durum" data-v="bas">✓ Başarılı</button>
+  <button class="tab kr" data-f="durum" data-v="bar">✗ Başarısız</button>
+ </div>
+ <div class="fsat">
+  <input type="text" id="q" placeholder="Takım, lig, maç no…">
+  <button type="button" id="fbac" class="fbac" aria-expanded="false" aria-controls="fbar">Filtreler<span class="roz" id="fbr" style="display:none"></span></button>
+  <button type="button" id="fl" class="mfb" aria-expanded="false" aria-controls="lpan">Ligler ▾<span class="roz" id="flr" style="display:none"></span></button>
+  <select id="sr">
+   <option value="bek">Bekleyenler önce</option>
+   <option value="iso">Tarih/saat ↑</option><option value="-iso">Tarih/saat ↓</option>
+   <option value="-p">En olası (oynanabilir) ↓</option>
+   <option value="-no">Maç # ↓</option></select>
+  <button id="mfb" class="mfb">Market filtresi ▾<span class="roz" id="mfr"
+   style="display:none"></span></button>
+ </div>
+ <div class="fsat">
+  <span class="lbl">Tarih</span>
+  <input type="date" id="d1"><span class="lbl">–</span><input type="date" id="d2">
+  <span class="lbl">Uyum</span>
+  <button class="cip ye" data-f="uyum" data-v="UYUMLU">Uyumlu</button>
+  <button class="cip" data-f="uyum" data-v="NOTR">Nötr</button>
+  <button class="cip kr" data-f="uyum" data-v="KIRILGAN">Kırılgan</button>
+  <button class="cip" data-f="uyum" data-v="HESAPLANMADI">Hesaplanmadı</button>
+  <span class="lbl">Uyarı</span>
+  <button class="cip sa" data-f="bayrak" data-v="sev">Seviye</button>
+  <button class="cip sa" data-f="bayrak" data-v="yon">Yön</button>
+  <button class="cip" data-f="bayrak" data-v="deger">Değer* var</button>
+ </div>
+ <div class="fsat">
+  <span class="lbl">En düşük güven · <b id="gvk">en olası · oynanabilir (yayın)</b></span>
+  <span class="adim">
+   <button type="button" id="gva" title="azalt (5 puan)">&#9664;</button>
+   <span id="gvt">kapalı</span>
+   <button type="button" id="gvb" title="artir (5 puan)">&#9654;</button>
+  </span>
+  <input type="hidden" id="gv" value="0">
+  <button id="ac" style="margin-left:auto">Tümünü aç</button>
+  <button id="kp">Tümünü kapat</button>
+  <button id="tm">Temizle</button>
+ </div>
+ <div class="mpan lpan" id="lpan" style="display:none"><div class="lust"><input type="text" id="lq" placeholder="Ülke / lig ara…" aria-label="lig ara" autocomplete="off"><button type="button" class="lsil" id="lsil">Tümünü kaldır</button></div><div class="lizg" id="lizg"><button type="button" class="cip lc" data-f="lig" data-v="Ingiltere Premier Lig" data-lara="ingiltere premier lig"><span class="lca">Ingiltere Premier Lig</span><span class="lcn">1</span></button></div></div><div class="mpan" id="mpan" style="display:none"><span class="mgrp"><span class="mad">1.5</span><button class="cip mc" data-mkf="15" data-mks="alt">ALT</button><button class="cip mc" data-mkf="15" data-mks="ust">UST</button></span><span class="mgrp"><span class="mad">2.5</span><button class="cip mc" data-mkf="25" data-mks="alt">ALT</button><button class="cip mc" data-mkf="25" data-mks="ust">UST</button></span><span class="mgrp"><span class="mad">3.5</span><button class="cip mc" data-mkf="35" data-mks="alt">ALT</button><button class="cip mc" data-mkf="35" data-mks="ust">UST</button></span><span class="mgrp"><span class="mad">CS</span><button class="cip mc" data-mkf="cs" data-mks="12">12</button><button class="cip mc" data-mkf="cs" data-mks="1x">1X</button><button class="cip mc" data-mkf="cs" data-mks="x2">X2</button></span><span class="mgrp"><span class="mad">DEP0.5</span><button class="cip mc" data-mkf="dep05" data-mks="alt">ALT</button><button class="cip mc" data-mkf="dep05" data-mks="ust">UST</button></span><span class="mgrp"><span class="mad">DEP1.5</span><button class="cip mc" data-mkf="dep15" data-mks="alt">ALT</button><button class="cip mc" data-mkf="dep15" data-mks="ust">UST</button></span><span class="mgrp"><span class="mad">DEPIY0.5</span><button class="cip mc" data-mkf="depiy05" data-mks="alt">ALT</button><button class="cip mc" data-mkf="depiy05" data-mks="ust">UST</button></span><span class="mgrp"><span class="mad">EV0.5</span><button class="cip mc" data-mkf="ev05" data-mks="alt">ALT</button><button class="cip mc" data-mkf="ev05" data-mks="ust">UST</button></span><span class="mgrp"><span class="mad">EV1.5</span><button class="cip mc" data-mkf="ev15" data-mks="alt">ALT</button><button class="cip mc" data-mkf="ev15" data-mks="ust">UST</button></span><span class="mgrp"><span class="mad">EVIY0.5</span><button class="cip mc" data-mkf="eviy05" data-mks="alt">ALT</button><button class="cip mc" data-mkf="eviy05" data-mks="ust">UST</button></span><span class="mgrp"><span class="mad">IY0.5</span><button class="cip mc" data-mkf="iy05" data-mks="alt">ALT</button><button class="cip mc" data-mkf="iy05" data-mks="ust">UST</button></span><span class="mgrp"><span class="mad">KG</span><button class="cip mc" data-mkf="kg" data-mks="var">VAR</button><button class="cip mc" data-mkf="kg" data-mks="yok">YOK</button></span><span class="mgrp"><span class="mad">MS</span><button class="cip mc" data-mkf="ms" data-mks="1">1</button><button class="cip mc" data-mkf="ms" data-mks="2">2</button><button class="cip mc" data-mkf="ms" data-mks="x">X</button></span><label class="mor"><input type="checkbox" id="mo"> yalnız <b>ondalık oranı olan</b> seçimler (oynanabilir)</label><div class="msec" id="msec"></div><div class="mnot"><b>Aynı ailede</b> iki seçim işaretlersen <b>VEYA</b> olur (o ailede seçimi olan her maç). <b>Ayrı ailelerde</b> işaretlersen <b>VE</b> olur: 2.5 ÜST + KG VAR = ikisi de tutan maçlar; 2.5 ALT + KG VAR <b>elenir</b>.<br><b>ORT bir olasılık değildir.</b> Seçili bacakların yayın olasılıklarının <b>ortalamasıdır</b> — sıralama içindir. Gerçek P(A ve B) bundan <b>düşüktür</b> ve çarpım da doğru değildir (bacaklar ilişkilidir). Motorun 7×7 ızgarasından hesaplanabilir ama <b>bugün hesaplanmıyor</b>. Elindeki tek dürüst alt sınır <b>en zayıf bacaktır</b> — o yüzden şeritte o da yazıyor.<br>Bir ailede olasılığı üretilememiş maç (<b>HESAPLANMADI</b>) listeye <b>girmez</b> ama üstte <b>sayılır</b> — “düşük olasılık” ile aynı şey değildir.<br>Bu bir <b>tavsiye değildir</b>: filtre modelin o ailedeki seçimini gösterir, FAZ 7 TAHMİN MODU sürüyor ve DEĞER kolu <b>askıda</b>.</div></div>
+</div>
+<div class="kno"><span class="kgl">›</span> yeşil = bu ölçütte daha iyi olan taraf · kart özetinde x/n = son n maç (en çok 10) · ev / dep x/n = evindeki / deplasmandaki son n maç (en çok 10)</div><div class="sonuc" id="sy"></div>
+<div id="liste"><div class="m" data-no="3715" data-lig="Ingiltere Premier Lig"
+ data-uyum="UYUMLU" data-sev="0" data-yon="0"
+ data-kadro="1" data-deger="0"
+ data-bitti="1" data-ertelendi="0" data-ertelenmisti="0" data-ertyen="0" data-durum="bas" data-gun="2026-12-01"
+ data-ara="coventry ipswich town ingiltere premier lig 3715" data-p="0.7873"
+ data-eff="-9" data-iso="2026-12-01 23:00" data-marj="0.1877" data-gf="2.95,1.53,1.42"
+ data-mk="15~o~ust~0.8041~0~0.7873~1.07~1~0.7873~P;ev05~o~ust~0.7828~0~0.7800~1.08~1~0.7800~P;dep05~o~ust~0.7584~0~0.7506~1.12~0~0.7506~P;cs~o~12~0.7318~0~0.7275~1.16~1~0.7275~P;iy05~o~ust~0.7881~0~0.7188~1.17~1~0.7188~P;35~o~alt~0.6598~0~0.6477~1.30~1~0.6477~P;kg~o~var~0.6050~0~0.6023~1.40~0~0.6023~P;dep15~o~alt~0.5850~0~0.5850~1.44~1~0.5850~P;25~o~ust~0.5645~0~0.5614~1.50~0~0.5614~P;ev15~o~alt~0.5491~0~0.5428~1.55~0~0.5428~P;depiy05~o~alt~0.4617~0~0.5369~1.57~1~0.5369~P;eviy05~o~alt~0.4589~0~0.5045~1.67~0~0.5045~P;ms~o~1~0.3894~0~0.3934~2.14~1~0.3934~P"
+ style="border-color:var(--border-success)">
+<div class="mb"><div class="no">#3715<i>01.12 · 23:00</i></div>
+ <div class="ana"><div class="ad">Coventry – Ipswich Town</div>
+  <div class="mt">Ingiltere Premier Lig · <span class="lmb" title="beklenen toplam gol · ev 1.53 · dep 1.42 · İY 1.55">λ 2.95</span> · <span class="ux ux-uy">uyumlu</span> <span class="ux kd">kadro yok</span> <span class="ux v">yayın: piyasa</span></div></div>
+ <div class="rz"><span class="skor" style="background:var(--bg-success);color:var(--text-success)">İY 1-0 · MS 2-0</span></div><span class="ok" aria-hidden="true"></span></div>
+<div class="ozc"><span class="mt2">Tahmin</span><span class="barw"><span class="seg" style="background:var(--fill-success)"></span><span class="seg" style="background:var(--fill-success)"></span><span class="seg" style="background:var(--fill-success)"></span></span><span class="mt2">3/3 tuttu</span><span class=egw><span class="eg" style="background:var(--bg-success);color:var(--text-success)">✓ En olası (oynanabilir) · 1.5 ÜST 0.79</span></span></div>
+<div class="serit"></div>
+<template class="dtt"><div class="dt"><div class="gr">
+ <div class="bl"><h4>Tahmin kolu</h4><table class="pyk"><tr><th></th><th>Market</th>
+  <th>Yayın</th><th>Model</th><th>Oran</th><th>Sonuç</th></tr><tr><td class="o">Seçim 1</td><td class="mk">CS 12</td><td class="p" title="kaynak: PIYASA">%72.8 <i>piyasa</i></td><td class="p">%73.2</td><td class="o">1.16<i>1.37</i></td><td><span class="T">✓</span></td></tr><tr><td class="o">Seçim 2</td><td class="mk">1.5 ÜST</td><td class="p" title="kaynak: PIYASA">%78.7 <i>piyasa</i></td><td class="p">%80.4</td><td class="o">1.07<i>1.27</i></td><td><span class="T">✓</span></td></tr><tr><td class="o">Seçim 3</td><td class="mk">İY 0.5 ÜST</td><td class="p" title="kaynak: PIYASA">%71.9 <i>piyasa</i></td><td class="p">%78.8</td><td class="o">1.17<i>1.39</i></td><td><span class="T">✓</span></td></tr><tr><td class="o">⭐ En olası <b>oynanabilir</b></td><td class="mk">1.5 ÜST</td><td class="p" title="kaynak: PIYASA">%78.7 <i>piyasa</i></td><td class="p">%80.4</td><td class="o">1.07<i>1.27</i></td><td><span class="T">✓</span></td></tr><tr><td class="o gvn" colspan="6">↳ ⭐ Bu olasılık bandında (±2.5 puan) bu markette geçmişte 591/764 tuttu (%77)</td></tr></table></div>
+ <details class="bl" open><summary><h4>13 market ailesi — tam resim · yayın görüşü</h4></summary><table class="pyk"><tr><th>Aile</th>
+  <th>Seçim</th><th>Yayın</th><th>Model</th><th>Oran</th><th>Sonuç</th></tr><tr class=""><td class="o">1.5 </td><td class="mk">1.5 ÜST</td><td class="p" title="kaynak: PIYASA">%78.7 <i>piyasa</i></td><td class="p">%80.4</td><td class="o">1.07<i>1.27</i></td><td><span class="T">✓</span></td></tr><tr class=""><td class="o">Ev 0.5 </td><td class="mk">Ev 0.5 ÜST</td><td class="p" title="kaynak: PIYASA">%78.0 <i>piyasa</i></td><td class="p">%78.3</td><td class="o">1.08<i>1.28</i></td><td><span class="T">✓</span></td></tr><tr class=""><td class="o">Dep 0.5 </td><td class="mk">Dep 0.5 ÜST</td><td class="p" title="kaynak: PIYASA">%75.1 <i>piyasa</i></td><td class="p">%75.8</td><td class="o">1.12<i>1.33</i></td><td><span class="F">✗</span></td></tr><tr class=""><td class="o">CS </td><td class="mk">CS 12</td><td class="p" title="kaynak: PIYASA">%72.8 <i>piyasa</i></td><td class="p">%73.2</td><td class="o">1.16<i>1.37</i></td><td><span class="T">✓</span></td></tr><tr class=""><td class="o">İY 0.5 </td><td class="mk">İY 0.5 ÜST</td><td class="p" title="kaynak: PIYASA">%71.9 <i>piyasa</i></td><td class="p">%78.8</td><td class="o">1.17<i>1.39</i></td><td><span class="T">✓</span></td></tr><tr class=""><td class="o">3.5 </td><td class="mk">3.5 ALT</td><td class="p" title="kaynak: PIYASA">%64.8 <i>piyasa</i></td><td class="p">%66.0</td><td class="o">1.30<i>1.54</i></td><td><span class="T">✓</span></td></tr><tr class=""><td class="o">KG </td><td class="mk">KG VAR</td><td class="p" title="kaynak: PIYASA">%60.2 <i>piyasa</i></td><td class="p">%60.5</td><td class="o">1.40<i>1.66</i></td><td><span class="F">✗</span></td></tr><tr class=""><td class="o">Dep 1.5 </td><td class="mk">Dep 1.5 ALT</td><td class="p" title="kaynak: PIYASA">%58.5 <i>piyasa</i></td><td class="p">%58.5</td><td class="o">1.44<i>1.71</i></td><td><span class="T">✓</span></td></tr><tr class=""><td class="o">2.5 </td><td class="mk">2.5 ÜST</td><td class="p" title="kaynak: PIYASA">%56.1 <i>piyasa</i></td><td class="p">%56.5</td><td class="o">1.50<i>1.78</i></td><td><span class="F">✗</span></td></tr><tr class=""><td class="o">Ev 1.5 </td><td class="mk">Ev 1.5 ALT</td><td class="p" title="kaynak: PIYASA">%54.3 <i>piyasa</i></td><td class="p">%54.9</td><td class="o">1.55<i>1.84</i></td><td><span class="F">✗</span></td></tr><tr class=""><td class="o">Dep İY 0.5 </td><td class="mk">Dep İY 0.5 ALT</td><td class="p" title="kaynak: PIYASA">%53.7 <i>piyasa</i></td><td class="p">%46.2</td><td class="o">1.57<i>1.86</i></td><td><span class="T">✓</span></td></tr><tr class=""><td class="o">Ev İY 0.5 </td><td class="mk">Ev İY 0.5 ALT</td><td class="p" title="kaynak: PIYASA">%50.4 <i>piyasa</i></td><td class="p">%45.9</td><td class="o">1.67<i>1.98</i></td><td><span class="F">✗</span></td></tr><tr class=""><td class="o">MS </td><td class="mk">MS 1</td><td class="p" title="kaynak: PIYASA">%39.3 <i>piyasa</i></td><td class="p">%38.9</td><td class="o">2.14<i>2.54</i></td><td><span class="T">✓</span></td></tr></table><div class="mdy"><div><b>Model ayrıntısı</b></div><div>En olası (tüm 28): <b>1.5 ÜST</b> · yayın %78.7 piyasa · Model %80.4 · Piyasa %78.7 · oran 1.07 · <span class="T">✓</span></div><div>En olası (oranı genelde verilen marketler): <b>CS 12</b> · yayın %72.8 piyasa · Model %73.2 · Piyasa %72.8 · oran 1.16 · <span class="T">✓</span></div></div><details class="dgk"><summary><h4>Değer kolu — kalıcı kapalı</h4></summary><div class="art">Bu maçta telemetri sinyali çıkmadı.</div></details>
+  <div class="izn kn"><a class="okl" href="#okuma">Kaynaklar / nasıl okunur ↓</a></div></details>
+</div>
+<details class="bl"><summary><h4>Artefakt / veri notları</h4></summary>
+ <div class="art">• H2H n=10 ort.top=2.9<br>• Kadro VERI YOK - ANALIST UYARISI (MS sinyalleri)<br>• Hava verisi yok -&gt; RAIN=1.00</div></details>
+</div></template></div></div>
+<div class="dip">
+<b>Panel nasıl okunur.</b> Varsayılan görünüm bekleyenleri öne alır. Sağdaki
+kutu <b>en olası (oynanabilir)</b> seçimdir: o maçta <b>ondalık oranı olan</b>
+marketler içinde yayın olasılığı en yüksek olan (⭐ satırı da odur). Oranlı market
+yoksa kutu çıkmaz. Sonuçlanan maçların kart kenarı
+<span style="color:var(--ye)">yeşil</span> ise bu seçim tuttu,
+<span style="color:var(--kr)">kırmızı</span> ise tutmadı. Üstteki <b>En olası
+oynanabilir ⭐</b> kutusu bu seçimin serisidir; <b>En olası (tüm 28, model)</b> kutuları
+defterin EnOlasi serisidir (ayrı ölçüt). Mini-bar Seçim 1/2/3'ün her
+birini gösterir (yeşil=tuttu). Satıra dokun → 3 seçim, en olası,
+<b>13 market ailesinin tamamı</b> ve artefakt açılır; tüm-28 ve oranı genelde verilen
+marketlerdeki en olası seçim 13 ailenin altında <b>Model ayrıntısı</b> satırındadır. İzgarada her aile için
+o maçın seçimi var — yayın olasılığına göre (model döneminde Model); <b>oranı boş ve soluk</b>
+satır o markette bu maça oran gelmediğini, <b>HESAPLANMADI</b> ise
+olasılığın üretilemediğini söyler (İY verisi yoksa) — ikisi ayrı şeydir.<br>
+<b>λ</b> (başlıkta) = modelin beklediği <b>toplam gol</b>; üzerine gel (telefonda
+dokun) → ev / deplasman / ilk yarı payı.
+<b>Model</b> = motorun olasılığı (p_cal) · <b>Piyasa</b> = bülten oranından
+komisyon arındırılmış olasılık · <b>Yayın</b> = kartta yayınlanan olasılık; kaynağı:
+<i>piyasa</i>, <i>piyasa (yedek bülten)</i>, <i>piyasa (tahmini, oran yok)</i> =
+piyasa λ'sından türetildi, o markete oran yok · <i>model (piyasa yok)</i> = piyasa
+verisi yok, Model gösterilir. <b>Oynanabilir</b> = o maçta ondalık oranı var.<br>
+<b>Sekmeler</b> durum filtresidir: bekleyen / sonuçlanan / başarılı (en olası
+oynanabilir tuttu) / başarısız. Altta lig, tarih aralığı, uyum, uyarı ve güven eşiği
+filtreleri var.<br>
+<b>Sözlük.</b> <b>taban</b> (sürüm notunda, ör. YUKSEK→KAOS) = motorun maç belirsizlik sınıfı: DUSUK · ORTA · YUKSEK · KAOS (en belirsiz) · <b>uyum</b> (uyumlu / nötr / kırılgan / hesaplanmadı) = modelin ve piyasanın MS favorisi aynı mı, fark ne kadar · <b>fren</b> = İY gol örneklemi &lt;12 · <b>yayın: piyasa / model</b> (kart başlığı) = seçimlerin hangi olasılıkla yapıldığı; model = motor görüşü (p_cal) · <b>P / PY / PL / M</b> = yayın kaynağı: piyasa · piyasa (yedek bülten) · piyasa λ'sından tahmini (oran yok) · model · <b>model</b> (şeritte) = p_cal · <b>beklenen</b> (üst kutular) = sayılan seçimlerin yayın olasılığı ortalaması; isabet onun etrafında oynar, fark puan cinsinden · <b>Brier</b> = olasılık hatası, küçük iyidir · <b>olasılık sırası tutarsız</b> = yayınlanan olasılıklar birbirini tutmuyor (ör. P(2.5 ÜST) &lt; P(3.5 ÜST)) — marketler farklı kaynaklardan geldiğinde olur, yayın değiştirilmedi.<br>
+<b>Güncelleme.</b> <code>python panel.py</code> — defteri yeniden okur.
+<details class=kt id="okuma"><summary class=izh>Kaynaklar / nasıl okunur — aile tablosu (Piyasa · Oran)</summary><div class="izn"><b>Piyasa</b> = bültenin oranından komisyon arındırılmış olasılık, <b>Model</b> (p_cal) ile aynı ölçekte. <b>Oran</b> = iddaa bülteninin ondalık oranı; defterin Kalibrasyon satırından okunur (EK-262). Bültende o markete oran gelmemişse kolon <b>—</b> kalır ve <b>türetilmez</b> (KURAL 0.2): piyasa olasılığından geri çözülen bir sayı o maçın gerçek oranı değildir. Oranın altındaki küçük sayı <b>adil oran</b> = 1 / yayın olasılığı: marj (bültenin komisyonu) olmasaydı verilecek oran; Oran başlığının ipucu o maçın MS 1-X-2 marjını yazar. <br>Kartta <b>Piyasa</b> sütunu yoksa: her satırda yayın yüzdesi = piyasa yüzdesi (ya da piyasa boş) — aynı sayı iki kez basılmaz. <b>Soluk ve eğik</b> satır: o market bu maçta oynanamıyor (oran yok). <b>fren</b>: İY gol örneklemi &lt;12, İY satırları küçük örneklidir. <b>Model ayrıntısı</b> satırları (tüm 28 market içinde en olası · oranı genelde verilen marketlerde en olası) yıldız taşımaz: ön-kayıtlı, ayrı izlenen serilerdir. İkincisinin yanında <b>oransız</b> yazıyorsa: o market genelde oranlı verilir (ortalama doluluk) ama BU maça oran gelmemiş — oynanabilirlik maç bazındadır.</div></details></div></div>
+<script>var AILE_SIRA=["15", "25", "35", "cs", "dep05", "dep15", "depiy05", "ev05", "ev15", "eviy05", "iy05", "kg", "ms"];
+var MKAD={"15~alt": "1.5 ALT", "15~ust": "1.5 UST", "25~alt": "2.5 ALT", "25~ust": "2.5 UST", "35~alt": "3.5 ALT", "35~ust": "3.5 UST", "cs~12": "CS 12", "cs~1x": "CS 1X", "cs~x2": "CS X2", "dep05~alt": "DEP0.5 ALT", "dep05~ust": "DEP0.5 UST", "dep15~alt": "DEP1.5 ALT", "dep15~ust": "DEP1.5 UST", "depiy05~alt": "DEPIY0.5 ALT", "depiy05~ust": "DEPIY0.5 UST", "ev05~alt": "EV0.5 ALT", "ev05~ust": "EV0.5 UST", "ev15~alt": "EV1.5 ALT", "ev15~ust": "EV1.5 UST", "eviy05~alt": "EVIY0.5 ALT", "eviy05~ust": "EVIY0.5 UST", "iy05~alt": "IY0.5 ALT", "iy05~ust": "IY0.5 UST", "kg~var": "KG VAR", "kg~yok": "KG YOK", "ms~1": "MS 1", "ms~2": "MS 2", "ms~x": "MS X"};
+var TIK={"1": "✓", "0": "✗", "": "·"};
+var TIKSINIF={"1": "T", "0": "F", "": "B"};
+var KAYAD={"P": "PIYASA", "PY": "PIYASA_YEDEK", "PL": "PIYASA_LAMBDA", "M": "MOTOR"};</script>
+<script>
+(function(){
+var F={durum:{},uyum:{},bayrak:{},mk:{},lig:{}};
+var L=document.getElementById('liste');
+// SINIF CAKISMASI DERSI (28.07.2026): burada '.m' yaziyordu ve "kadro yok"
+// rozeti de ayni harfi sinif olarak tasidigi icin 52 ROZET KART
+// SANILIYORDU. Sonuc: "152 mac gosteriliyor · 142 sonuclandi"
+// (gercegi 100/90) ve rozetler kartlardan koparilip listeye
+// satir gibi ekleniyordu.
+// Rozet sinifi 'kd' oldu; secici de veri niteligiyle SAGLAMLASTIRILDI -
+// ileride baska bir '.m' eklense bile kart sayimi bozulmaz.
+var kartlar=[].slice.call(document.querySelectorAll('.m[data-no]'));
+
+/* ===== MARKET FILTRESI (29.08.2026, EK-307) =========================
+   MK[no][aileslug] = {d,s,p,f}
+     d : 'o' oynanabilir · 'x' secim var ORAN YOK · 'h' HESAPLANMADI
+     s : ailedeki secim slugi ('ust','alt','var','1x',...)
+     p : p_cal · f : IY freni mi
+   *** UC DURUM, IKI DEGIL. *** 'h' ile dusuk 'p' AYRI KOVADIR.
+   TEK AYRISTIRMA: 618 kart x 13 bacak = 8034 - her cizimde yeniden
+   ayristirmak listeyi her tusa basista yavaslatirdi.               */
+var MK={}, MKN=0;
+kartlar.forEach(function(k){
+  var h={}, d=k.getAttribute('data-mk')||'';
+  if(d) d.split(';').forEach(function(par){
+    var q=par.split('~');
+    if(q.length<8) return;
+    /* b = piyasa (p_book) · o = ondalik oran. IKISI AYRI ALAN.
+       BOS ise NaN kalir ve ekranda "—" basilir - 0 DEGIL (KURAL 0.2).
+       t = tuttu: '1' · '0' · '' (BOS). *** UC DURUM. *** BOS'u '0'
+       saymak, olculmemis bir bacagi "tutmadi" diye HUKME cevirir. */
+    /* P121-A: y = YAYIN olasiligi (filtre/siralama/esik/serit BUNA bakar),
+       k = kaynak kodu (P/PY/PL/M). p = p_cal yalniz KIYAS icin durur. */
+    h[q[0]]={d:q[1], s:q[2], p:parseFloat(q[3]), f:q[4]==='1',
+             b:q[5]===''?NaN:parseFloat(q[5]),
+             o:q[6]===''?NaN:parseFloat(q[6]),
+             t:(q[7]==='1'||q[7]==='0')?q[7]:'',
+             y:(q[8]===undefined||q[8]==='')?NaN:parseFloat(q[8]), k:q[9]||''};
+    MKN++;
+  });
+  MK[k.getAttribute('data-no')]=h;
+});
+function mkAd(a,sec){ return MKAD[a+'~'+sec] || (a+' '+sec); }
+function mkSecili(){
+  var t=[]; AILE_SIRA.forEach(function(a){
+    if(F.mk[a]) Object.keys(F.mk[a]).sort().forEach(function(x){t.push([a,x]);});
+  }); return t;
+}
+/* Secili AILELERIN bacaklari - aile sirasi SABIT (AILE_SIRA), yani
+   serit ve ORT her cizimde AYNI sirada cikar. */
+function mkBacak(k){
+  var mk=MK[k.getAttribute('data-no')]||{}, out=[];
+  AILE_SIRA.forEach(function(a){
+    if(F.mk[a] && mk[a] && mk[a].d!=='h') out.push([a,mk[a]]);
+  });
+  return out;
+}
+function mkOrt(k){
+  var b=mkBacak(k); if(!b.length) return NaN;
+  var t=0; b.forEach(function(x){ t+=x[1].y; }); return t/b.length;
+}
+/* ***** EN ZAYIF BACAK = min. TEK AD, TEK FONKSIYON. *****
+   "min" ve "en zayif bacak" AYNI SEYDIR; iki ad kullanmak ayni
+   gercegin iki temsili olurdu (vaka 35). Ekranda, siralama
+   etiketinde ve esik etiketinde HEP "en zayif bacak" yazar; kodda
+   HEP bu fonksiyon cagrilir.
+
+   *** NICIN VARSAYILAN SIRALAMA BU, ORT DEGIL (29.08, EK-309): ***
+     Kombo A: 0.95 + 0.55 -> ORT 0.75 · en zayif 0.55
+     Kombo B: 0.76 + 0.74 -> ORT 0.75 · en zayif 0.74
+   ORT ikisini ESIT gorur; kombo icin B acikca iyidir (bagimsizlik
+   varsayarsak bile A 0.52, B 0.56). Ve asil sebep: en zayif bacak
+   GERCEK BIR UST SINIRDIR - P(A ve B) <= min(P(A),P(B)) her zaman
+   dogrudur, hicbir varsayim gerektirmez. ORT hicbir seyin siniri
+   degildir. ORT KALDIRILMADI - ikinci secenek olarak duruyor. */
+function mkEnZayif(k){
+  var b=mkBacak(k); if(!b.length) return NaN;
+  var m=Infinity;
+  b.forEach(function(x){ if(x[1].y<m) m=x[1].y; });
+  return m;
+}
+var nojs=document.getElementById('nojs'); if(nojs) nojs.style.display='none';
+var fb=document.getElementById('fbar'); if(fb) fb.style.display='block';
+
+function gorTemel(k){
+  var q=(document.getElementById('q').value||'').trim().toLowerCase();
+  if(q && k.getAttribute('data-ara').indexOf(q)<0) return false;
+  /* COKLU LIG (EK-496): F.lig bir KUME - secili liglerden BIRI (VEYA); bos -> hepsi. */
+  var lk=Object.keys(F.lig);
+  if(lk.length && !F.lig[k.getAttribute('data-lig')]) return false;
+  var d1=document.getElementById('d1').value, d2=document.getElementById('d2').value;
+  var g=k.getAttribute('data-gun');
+  if(d1 && g<d1) return false;
+  if(d2 && g>d2) return false;
+  var dk=Object.keys(F.durum);
+  if(dk.length){
+    var bit=k.getAttribute('data-bitti')==='1', du=k.getAttribute('data-durum');
+    var ok=false;
+    if(F.durum.bek && !bit) ok=true;
+    if(F.durum.bit && bit) ok=true;
+    if(F.durum.bas && du==='bas') ok=true;
+    if(F.durum.bar && du==='bar') ok=true;
+    if(!ok) return false;
+  }
+  var uk=Object.keys(F.uyum);
+  if(uk.length && !F.uyum[k.getAttribute('data-uyum')]) return false;
+  for(var b in F.bayrak){ if(k.getAttribute('data-'+b)!=='1') return false; }
+  var gv=+document.getElementById('gv').value/100;
+  if(gv>0 && gvDeger(k)<gv) return false;
+  return true;
+}
+
+/* ***** ESIK HANGI BUYUKLUGE BAKAR (29.08.2026, EK-309) *****
+   Eskiden HER ZAMAN `data-p` (EnOlasi) idi. OLCULDU ve YANILTICIYDI:
+   2.5 UST + KG VAR secip `p >= .90` yapinca listede kalan #567'nin
+   `data-p`si 0.98 ama EKRANDA YAZAN degerler 0.664 / 0.678. Esik bir
+   buyukluge, gozun gordugu sayi BASKASINA aitti - sessiz ve yaniltici.
+
+   Artik: market SECILI ise esik SECILI BACAKLARIN EN ZAYIFINA bakar.
+   Gerekce kontrolun KENDI ADINDA: "EN DUSUK GUVEN". Iki bacak varsa
+   en dusuk guven en zayif bacaktir; `p >= .90` = "HER BACAK en az .90".
+   Market secili DEGILSE davranis AYNEN eskisi gibi (EnOlasi) - mevcut
+   kullanim bozulmasin diye.
+   *** ETIKET NEYE BAKTIGINI YAZAR *** (gvYaz) - yoksa ayni tuzak
+   baska bir kilikta geri gelir. */
+function gvDeger(k){
+  var t=mkSecili();
+  return t.length ? mkEnZayif(k) : parseFloat(k.getAttribute('data-p'));
+}
+
+/* ***** IKI KATMANLI SECIM - KARISTIRILMAZ *****
+   AYNI AILE ICINDE -> VEYA : F.mk[aile] bir KUMEDIR; ikinci cip kumeyi
+     buyutur, dolayisiyla SONUC KUMESI DE BUYUR. Bir macin bir ailede
+     TEK secimi vardir; VE deseydik [2.5 ALT]+[2.5 UST] SIFIR mac
+     dondururdu ve kullanici sebebini ekranda GOREMEZDI.
+   AILELER ARASINDA -> VE : asagidaki dongu SECILI HER aileyi gezer ve
+     birinde bile eslesme yoksa eler. Ikinci bir aile eklemek sonucu
+     KUCULTUR.
+   Bu iki yon `tests/test_market_filtresi.py`de MUTASYONLA kilitli:
+   yonler ters cevrilirse kirmizi yanar. Gozle bakinca fark edilmez -
+   liste sadece SESSIZCE yanlis olur.                                */
+function gorMarket(k){
+  var mk=MK[k.getAttribute('data-no')]||{}, oranli=MO();
+  for(var a in F.mk){
+    var b=mk[a];
+    /* HESAPLANMADI: bu macta o ailede olasilik HIC URETILMEDI.
+       Listeye GIRMEZ - ama "dusuk olasilik" diye de SAYILMAZ; ustte
+       AYRI bir sayi olarak basilir (bkz. ciz()).                   */
+    if(!b || b.d==='h') return false;
+    if(!F.mk[a][b.s]) return false;
+    if(oranli && b.d!=='o') return false;
+  }
+  return true;
+}
+function MO(){ var e=document.getElementById('mo'); return !!(e && e.checked); }
+function gor(k){ return gorTemel(k) && gorYedek(k) && gorMarket(k) && gorGol(k); }
+
+/* *** GUN BASLIGI HANGI SIRALAMALARDA CIKAR - TEK ADRES (EK-318). ***
+   Baslik bir GRUPLAMA aracidir: liste zaten gune gore sirali degilse
+   her kart icin ayri bir baslik cikar ve liste okunmaz olur. Bu yuzden
+   yalniz zaman siralamalarinda uretilir.
+   Kume bir DIZI olarak duruyor ki bekci onu VERI olarak okuyabilsin -
+   `if(key==='bek'||key==='iso')` bicimindeki bir kosula baglanan bekci,
+   kod yeniden duzenlenince capasini kaybederdi (vaka 46).
+   ⚠️ Kartin KENDI tarih etiketi bu kumeden BAGIMSIZDIR - her kartta,
+   her siralamada yazar (EK-318'in sebebi buydu). */
+var GUN_BASLIKLI=['bek','iso'];
+/* PNL-1: gun basligi dugumleri etiketle (ciz() arasinda yeniden kullanilir). */
+var GH={};
+
+function ciz(){
+  var s=document.getElementById('sr').value;
+  var ters=s.charAt(0)==='-', key=ters?s.substring(1):s;
+  var v=kartlar.filter(gor);
+  v.sort(function(a,b){
+    if(key==='bek'){
+      // SIRA: bekleyen -> ERTELENEN -> sonuclanan (10.08.2026, EK-245).
+      // Ertelenen mac eskiden bitti=0 oldugu icin BEKLEYENLERLE BIRLIKTE
+      // EN USTE geliyordu; panel her acilista oynanmayacak bir maci
+      // gosteriyordu. Bekleyenlerin onceligi korunuyor, ertelenen
+      // ARALARINA girmiyor.
+      var rk=function(x){ return x.getAttribute('data-ertelendi')==='1' ? 1
+                              : (x.getAttribute('data-bitti')==='1' ? 2 : 0); };
+      var ra=rk(a), rb=rk(b);
+      if(ra!==rb) return ra-rb;
+      return a.getAttribute('data-iso')<b.getAttribute('data-iso')?-1:1;
+    }
+    /* ORT SIRALAMASI - "ORT" BIR OLASILIK DEGIL, SIRALAMA ANAHTARIDIR.
+       Tek market seciliyse zaten o marketin p_calidir.
+       *** DETERMINIST: *** esitlikte MAC NUMARASI karar verir ve bu
+       tie-break YON DEGISTIRMEZ. Aksi halde ayni filtreyle iki cizim
+       farkli sira verirdi ve kullanici ekranda "liste oynadi" gorurdu. */
+    /* 'mk' = EN ZAYIF BACAK (varsayilan) · 'mko' = ORT (ikinci) */
+    if(key==='mk' || key==='mko'){
+      var f=(key==='mk')?mkEnZayif:mkOrt;
+      var pa=f(a), pb=f(b), dx=pa-pb;
+      if(!dx || isNaN(dx))
+        return (+a.getAttribute('data-no'))-(+b.getAttribute('data-no'));
+      return ters?-dx:dx;
+    }
+    var x;
+    if(key==='iso') x=a.getAttribute('data-iso')<b.getAttribute('data-iso')?-1:1;
+    else x=parseFloat(a.getAttribute('data-'+key))-parseFloat(b.getAttribute('data-'+key));
+    return ters?-x:x;
+  });
+  /* *** PNL-1 (EK-471): DOM'A YALNIZ FARK YAZILIR. *** Eskiden her ciz() TUM
+     kartlarin sinifini sokup geri takiyor, seritlerini bosaltiyor, gun
+     basliklarini silip yeniden kuruyor ve gorunur HER karti appendChild ile
+     sona tasiyordu - sira degismemisken bile. Olculdu (denetim FAZ 3, kartlar
+     KAPALI): filtre tiklamasi masaustu 0.5-0.9 sn, telefon 4x CPU 3-4 sn.
+     Simdi: gizleme `classList.toggle` (degismeyen kartta yazma YOK), serit
+     yalniz icerigi degisince, gun basliklari etiketle yeniden kullanilir ve
+     dizilis BIR geciste uzlastirilir - yerinde duran dugum TASINMAZ (bekci:
+     test_panel_hiz - sira degismeyen ikinci ciz()'de appendChild/insertBefore 0). */
+  var vs=new Set(v);
+  kartlar.forEach(function(k){
+    var giz=!vs.has(k);
+    if(k.classList.contains('gizli')!==giz) k.classList.toggle('gizli',giz);
+    if(giz) seritBos(k);
+  });
+  /* PNL-5 (EK-471): gun basligi OLMAYAN siralamada (Guven, Mac #, EffEV) kart
+     basindaki tarih belirginlesir - liste gunlere bolunmez, global sira korunur. */
+  var gunlu=GUN_BASLIKLI.indexOf(key)>=0;
+  if(document.body.classList.contains('gunsuz')===gunlu) document.body.classList.toggle('gunsuz',!gunlu);
+  var SY={ert:0,bek:{},bit:{}};
+  v.forEach(function(x){
+    if(x.getAttribute('data-ertelendi')==='1'){ SY.ert++; return; }
+    var g=x.getAttribute('data-gun'), o=x.getAttribute('data-bitti')==='1'?SY.bit:SY.bek;
+    o[g]=(o[g]||0)+1;
+  });
+  /* P125/6: ERTELENENLER TEK BLOK - "Tarih/saat" siralamasinda ertelenen
+     kartlar tarihlerine gore araya giriyor ve HER BIRI yeni bir "ERTELENEN"
+     basligi uretiyordu - ve BLOK bir gunun ORTASINA dusup o gunu IKI basliga
+     boluyordu (onizlemede olculdu: "10.10 · 103 mac" iki kez). Blok, ilk
+     ertelenen kartin GUNUNUN BASINA konur; yalniz "Tarih/saat"te ("Bekleyenler
+     once"de ertelenenler zaten bitisik). */
+  /* PNL-5 (EK-471): "Bekleyen" sekmesinde ERTELENENLER HER SIRALAMADA SONA,
+     ayracli ("ERTELENEN" basligi) - Guven/Mac # siralamasinda oynanmayacak mac
+     bekleyenlerin arasina giriyordu. Sira icindeki dizilis korunur (kararli). */
+  var ertSona=!!F.durum.bek;
+  if(ertSona && SY.ert){
+    v=v.filter(function(x){return x.getAttribute('data-ertelendi')!=='1';})
+      .concat(v.filter(function(x){return x.getAttribute('data-ertelendi')==='1';}));
+  } else if(key==='iso' && SY.ert){
+    var ertK=v.filter(function(x){return x.getAttribute('data-ertelendi')==='1';});
+    var dig=v.filter(function(x){return x.getAttribute('data-ertelendi')!=='1';});
+    var eg=ertK[0].getAttribute('data-gun'), ilk=v.indexOf(ertK[0]);
+    for(var j=0;j<dig.length;j++){ if(dig[j].getAttribute('data-gun')===eg){ if(j<ilk) ilk=j; break; } }
+    v=dig.slice(0,ilk).concat(ertK,dig.slice(ilk));
+  }
+  var grp=null, bek=0, ert=0, dizi=[], yeniGH={};
+  v.forEach(function(k){
+    if(gunlu || (ertSona && k.getAttribute('data-ertelendi')==='1')){
+      var bit=k.getAttribute('data-bitti')==='1';
+      // BEKLEYENLER DE GUNE GORE AYRILIR (28.07.2026 istegi).
+      // Eskiden hepsi tek "Bekleyen maclar" basligi altindaydi; 10 mac uc
+      // ayri gune yayilinca "bugun hangileri oynanacak" gorunmuyordu.
+      // ERTELENEN MAC AYRI BOLUM (10.08.2026, EK-245).
+      // Once "bekleyen" grubunda kaliyordu: panel acilinca "Bekleyenler
+      // once" siralamasi onu EN USTE koyuyor ve kullanici her acilista
+      // oynanmayacak bir maci gorüyordu. Ne bekliyor ne sonuclandi -
+      // grubu da ayri olmali (KURAL 0.2'nin ekrandaki karsiligi).
+      var ertk=k.getAttribute('data-ertelendi')==='1';
+      var etiket=ertk?'ERT'
+                 :((key==='bek' && !bit)?('BEK|'+k.getAttribute('data-gun'))
+                                        :k.getAttribute('data-gun'));
+      if(etiket!==grp){ grp=etiket;
+        var gs='gun', gh;
+        if(etiket==='ERT'){
+          var se=SY.ert;
+          gh='<b>ERTELENEN</b> · '+se+' maç · sonuç beklenmiyor';
+        } else if(etiket.indexOf('BEK|')===0){
+          var gn=etiket.substring(4);
+          var say=SY.bek[gn]||0;
+          var pb=gn.split('-');
+          var gt=new Date(pb[0],+pb[1]-1,pb[2]);
+          var GA=['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'];
+          gs='gun bek';
+          gh='<b>'+pb[2]+'.'+pb[1]+'.'+pb[0]+'</b> · '+GA[gt.getDay()]
+            +' · '+say+' maç bekliyor';
+        } else {
+          var p=etiket.split('-');
+          var s2=SY.bit[etiket]||0;
+          /* P125/6: "Tarih/saat" siralamasinda gun grubu o gunun BEKLEYEN
+             kartlarini da tasir (BEK| ayrimi yalniz "Bekleyenler once"de);
+             baslik eskiden yalniz sonuclananlari sayiyordu. Iki sayi AYRI. */
+          var b2=(key==='bek')?0:(SY.bek[etiket]||0);
+          gh='<b>'+p[2]+'.'+p[1]+'.'+p[0]+'</b> · '
+            +(b2?(b2+' maç bekliyor'+(s2?' · '+s2+' sonuçlandı':'')):(s2+' maç (sonuçlandı)'));
+        }
+        /* baslik ETIKETLE yeniden kullanilir; metin/sinif yalniz degisince yazilir.
+           Ayni etiket ikinci kez gelirse (bitisik degilse) ayri dugum. */
+        var ga=etiket, n2=1;
+        while(yeniGH[ga]) ga=etiket+'#'+(++n2);
+        var h=GH[ga];
+        if(!h){ h=document.createElement('div'); h._h=null; }
+        if(h.className!==gs) h.className=gs;
+        if(h._h!==gh){ h.innerHTML=gh; h._h=gh; }
+        yeniGH[ga]=h; dizi.push(h);
+      }
+    }
+    dizi.push(k);
+    seritCiz(k);
+    /* `data-ertelendi` artik 'ERTELENDI VE HENUZ COZULMEMIS' demek
+       (EK-350). Cozulen ertelenmis mac bu kovaya DEGIL, sonuclanan
+       kovasina gider - `data-ertelenmisti` ile isaretli kalir. */
+    if(k.getAttribute('data-ertelendi')==='1') ert++;
+    else if(k.getAttribute('data-bitti')==='0') bek++;
+  });
+  for(var ga2 in GH){ if(GH[ga2]!==yeniGH[ga2] && GH[ga2].parentNode) GH[ga2].parentNode.removeChild(GH[ga2]); }
+  GH=yeniGH;
+  /* UZLASTIRMA - tek gecis: imlec DOM'daki sirayi izler; dizide olmayan
+     (gizli kart) dugumler atlanir; imlecteki dugum beklenen ise yerinde KALIR,
+     degilse beklenen dugum imlecin onune TASINIR. Sira degismemisse 0 islem. */
+  var ds=new Set(dizi), cur=L.firstChild;
+  for(var di=0;di<dizi.length;di++){
+    var nd=dizi[di];
+    while(cur && cur!==nd && !ds.has(cur)) cur=cur.nextSibling;
+    if(cur===nd){ cur=cur.nextSibling; continue; }
+    L.insertBefore(nd,cur);
+  }
+  /* *** SESSIZCE DUSMEZ - SAYILIR VE BASILIR. ***
+     Secili ailelerden birinde olasilik URETILEMEMIS maclar listede
+     yok. Bunu yazmazsak kullanici "618 macin 40i cikti" gorur ve
+     eksigi DUSUK OLASILIGA yorar - oysa sebep BASKA.               */
+  var hes=0, ad=Object.keys(F.mk);
+  if(ad.length) kartlar.forEach(function(k){
+    if(!gorTemel(k) || !gorYedek(k)) return;
+    var mk=MK[k.getAttribute('data-no')]||{};
+    for(var i=0;i<ad.length;i++){
+      var b=mk[ad[i]];
+      if(!b || b.d==='h'){ hes++; return; }
+    }
+  });
+  /* *** SECILI BACAKLARIN SONUC SAYIMI - YALNIZ FILTRE ETKINKEN. ***
+     Filtresiz halde basilsaydi "hangi bacaklar" sorusunun cevabi
+     olmazdi; sayi bir seye ait olmadan durur. */
+  var sayim='';
+  if(ad.length){
+    var kv=0, kx=0, kb=0;
+    v.forEach(function(k){
+      var t=komboTik(mkBacak(k));
+      if(t==='1') kv++; else if(t==='0') kx++; else kb++;
+    });
+    sayim=' · seçili bacakların hepsi ölçülmüş <b>'+(kv+kx)+'</b> maç: '
+      +'<span class="T">✓</span> '+kv+' · <span class="F">✗</span> '+kx
+      +' · <b>'+kb+'</b> maç bekliyor'
+      /* *** BU BIR SAYIMDIR, HUKUM DEGIL. *** Not KALICI ve EKRANDA -
+         dipnotta degil: sonuclari GORDUKTEN sonra filtre secip cikan
+         orani okumak KESIFTIR, kanit degil; ve projenin resmi olcusu
+         isabet orani DEGIL BRIER'dir (1c/R7 · EK-166).             */
+      +'<div class="synot">Bu bir <b>sayımdır, hüküm değil</b>. '
+      +'Projenin resmi ölçüsü <b>isabet oranı değil Brier</b>dir '
+      +'(R7 · EK-166); ve sonuçları <b>gördükten sonra</b> filtre seçip '
+      +'çıkan oranı okumak <b>keşiftir, kanıt değil</b>.</div>';
+  }
+  document.getElementById('sy').innerHTML='<b>'+v.length+'</b> maç gösteriliyor · '
+    +bek+' bekliyor · '+(v.length-bek-ert)+' sonuçlandı'
+    +(ert? ' · '+ert+' ertelendi':'')
+    +(hes? ' · <b>'+hes+'</b> maçta seçili ailelerden biri HESAPLANMADI'
+          +' (listede yok, DÜŞÜK OLASILIK DEĞİL)':'')
+    +sayim;
+  hzYaz(); golYaz(v.length); lgRozet(); fbacYaz(); hashYaz();
+}
+
+/* PNL-7c (EK-477): telefonda filtre cubugu yapiskan ve varsayilan TEK satir (arama +
+   "Filtreler"); dugme cubugu acar/kapar, katliyken etkin filtre SAYISINI rozetle
+   soyler (gizli bir filtre listeyi sessizce daraltmasin). Masaustunde dugme gizli. */
+var fbac=document.getElementById('fbac'), fbr=document.getElementById('fbr'), FBN=-1;
+function fbacYaz(){
+  var n=(XY?1:0)+Object.keys(F.durum).length+Object.keys(F.uyum).length+Object.keys(F.bayrak).length
+    +mkSecili().length+Object.keys(F.lig).length+(+document.getElementById('gv').value>0?1:0)
+    +['d1','d2'].filter(function(i){ return document.getElementById(i).value; }).length
+    +(document.getElementById('sr').value!=='bek'?1:0)+GK.length;
+  if(n===FBN) return; FBN=n;
+  fbr.textContent=n; fbr.style.display=n?'inline-block':'none';
+}
+fbac.onclick=function(){
+  var a=fb.classList.toggle('genis'); fbac.setAttribute('aria-expanded',a?'true':'false');
+};
+
+/* ***** KOMBO TIKI - KUPON MANTIGI (30.08.2026, EK-311) *****
+   Bir kombo kuponu ancak BUTUN bacaklar tuttuysa kazanir; bacaklardan
+   BIRI kaybettiginde kupon o anda kaybeder; geri kalan her halde
+   HENUZ BELLI DEGILDIR.
+       hepsi '1'          -> '1'  (✓)
+       herhangi biri '0'  -> '0'  (✗)
+       digerleri          -> ''   (·)
+   *** BIR BACAK BEKLERKEN OTEKILER ✓ ISE KOMBO ✓ DEGILDIR. *** O
+   kuponu "tuttu" saymak, oynanmamis bir bacagi kazanmis ilan etmek
+   olur - KURAL 0.2'nin kupon karsiligi.
+   Saf fonksiyon: yalniz bacak listesine bakar, DOM'a dokunmaz - bu
+   sayede bekci onu dogrudan sinayabilir.                          */
+function komboTik(b){
+  var hepsiBir=true;
+  for(var i=0;i<b.length;i++){
+    var t=b[i][1].t;
+    if(t==='0') return '0';        /* biri kaybettiyse KUPON BITTI */
+    if(t!=='1') hepsiBir=false;    /* BOS -> henuz belli degil */
+  }
+  return hepsiBir ? '1' : '';
+}
+
+/* KART SERIDI - secili bacaklar, ORT ve EN ZAYIF BACAK.
+   En zayif bacak KASITLI: ORTun yukari cektigi bir kombinasyonda
+   okuyanin elindeki tek DURUST alt sinir odur.                    */
+/* PNL-1: serit yalniz icerigi DEGISINCE yazilir (`_h` son basilan HTML). */
+function seritBos(k){
+  var e=k._sr||(k._sr=k.querySelector('.serit')); if(!e || e.className==='serit') return;
+  e.innerHTML=''; e.className='serit'; e._h='';
+}
+function seritCiz(k){
+  var e=k._sr||(k._sr=k.querySelector('.serit')); if(!e) return;
+  var b=mkBacak(k);
+  if(!b.length){ seritBos(k); return; }
+  /* P121-A: ALANLAR = YAYIN olasiligi + kaynak rozeti · p_cal (bizim) ·
+     oran (ondalik) · tik (TIK sozlugu). Siralama/esik/en zayif bacak YAYIN'a bakar.
+     "piyasa" alani KALKTI: PIYASA kaynakli bacakta yayin == p_book (olculdu
+     13.10: 9254 bacak, fark 0) - ayni sayi iki adla duruyordu. PIYASA_LAMBDA
+     bacagi "tahmini" rozetiyle ayrisir (oran var, piyasa olasiligi YOK).
+     Veri yoksa "—" - BOS BIRAKILMAZ (KURAL 0.2). */
+  var h='', enz=2, t=0;
+  b.forEach(function(x){
+    var g=x[1];
+    if(g.y<enz) enz=g.y;
+    t+=g.y;
+    h+='<span class="sbac'+(g.d!=='o'?' sy':'')+'"><b>'+mkAd(x[0],g.s)+'</b>'
+      +(g.f?' <span class="fr">fren</span>':'')
+      +' <span class="sp">yayın '+(isNaN(g.y)?'—':g.y.toFixed(3))
+      +' <span class="skay" title="'+(KAYAD[g.k]||'')+'">'+(g.k==='PL'?'PL tahmini':g.k)+'</span></span>'
+      +' <span class="sq">model '+g.p.toFixed(3)+'</span>'
+      +' <span class="so">oran '+(isNaN(g.o)?'—':g.o.toFixed(2))+'</span>'
+      +' <span class="'+TIKSINIF[g.t]+'">'+TIK[g.t]+'</span>'
+      +'</span>';
+  });
+  h+='<span class="sort"><b>en zayıf bacak (yayın) '+enz.toFixed(3)+'</b>'
+    +' <span style="color:#7d8894">· ORT '+(t/b.length).toFixed(3)
+    +' (olasılık değil)</span></span>';
+  /* *** KOMBO SATIRI - YALNIZ IKI VE DAHA FAZLA BACAKTA (EK-311). ***
+     Tek bacakta basilsaydi ayni gercek ekranda IKI KEZ dururdu (A
+     sinifi ikizlik) ve okuyan "iki ayri olcut var" sanirdi. */
+  if(b.length>=2){
+    var kt=komboTik(b);
+    h+='<span class="skom">KOMBO <span class="'+TIKSINIF[kt]+'">'
+      +TIK[kt]+'</span> <span style="color:#7d8894">'
+      +(kt===''?'· son bacak sonuçlanmadan kesinleşmez':'· '+b.length
+        +' bacak')+'</span></span>';
+  }
+  if(e._h!==h){ e.innerHTML=h; e._h=h; }
+  if(e.className!=='serit d') e.className='serit d';
+}
+
+/* KATLI BOLUMLER (P116-C -> P116-D -> P116-D2 EK-415 -> P116-D3 EK-416): HEPSI
+   native <details> - dokunma, fare ve KLAVYE tarayicidan; ozel dinleyici YOK.
+   ANALIZ BIR ARADA (D3): Tahmin kolu, Deger, 13 aile her ekranda ACIK; ikincil
+   bilgi (takim istatistikleri, son 10, ikili, nasil okunur, notlar) KAPALI.
+   `details.kt` (Kaynaklar / nasil okunur) HTML'de KAPALI gelir (P119-B):
+   telefonda JS ona HIC dokunmaz - eskiden yuklemede 1854 katliyi tek tek
+   kapatiyordu (P119-A: yeniden yerlesim). Masaustunde JS ACAR. */
+function ktMasaustu(){ return !!(window.matchMedia&&window.matchMedia('(min-width:761px)').matches); }
+function ktVarsayilan(sec){
+  if(!ktMasaustu()) return;
+  [].forEach.call(document.querySelectorAll(sec||'details.kt'),function(d){ d.open=true; });
+}
+ktVarsayilan();
+/* TEMBEL GOVDE (P119-C) - TEK YER: sonuclanmis kartin govdesi <template class="dtt">
+   icinde gelir; ILK acilista DOM'a tasinir, sonraki acilislar normal. Masaustunde
+   `details.kt` ktVarsayilan gibi acilir (yuklemede orada degildi). Arama/filtre
+   yalniz baslik + data-* okur - govdeye bakmaz. */
+function govdeAc(m,masa){
+  /* `masa`: cagiran DONGUDE bir kez olcer (P125/1c) - verilmezse burada. */
+  var t=m.querySelector('template.dtt'); if(!t) return;
+  var f=t.content;
+  if(masa===undefined) masa=ktMasaustu();
+  if(masa) [].forEach.call(f.querySelectorAll('details.kt'),function(d){ d.open=true; });
+  t.parentNode.replaceChild(f,t);
+}
+window.kartGovdesiAc=govdeAc;
+/* LIG BLOGU (P121-B) - TEK YER: lig tablosu + profil sayfada (lig, parti) basina BIR
+   <template class="bglt">; kartin "Lig tablosu" katlisi ACILINCA (tikla, Tumunu ac,
+   ya da programla `open`) icine kopyalanir. Iki takim vurgulanir; grup varsa yalniz
+   iki takimin grubu kalir. Gozlemci `open` OZNITELIGINE bakar - mikro gorev: open'i
+   degistiren betik bitmeden doldurulur. */
+function bgLig(d){
+  if(d.getAttribute('data-dolu')) return;
+  var t=document.querySelector('template.bglt[data-lk="'+d.getAttribute('data-lk')+'"]');
+  var k=d.querySelector('.bglk'); if(!t||!k) return;
+  k.appendChild(t.content.cloneNode(true)); d.setAttribute('data-dolu','1');
+  var u=[d.getAttribute('data-eu'),d.getAttribute('data-du')], gr=[];
+  [].forEach.call(k.querySelectorAll('tr[data-u]'),function(r){
+    var x=r.getAttribute('data-u'); if(!x||u.indexOf(x)<0) return;
+    r.classList.add('bgvu'); var g=r.closest('.bglgr'); if(g&&gr.indexOf(g)<0) gr.push(g);
+  });
+  if(gr.length) [].forEach.call(k.querySelectorAll('.bglgr'),function(g){ if(gr.indexOf(g)<0) g.style.display='none'; });
+  if(window.bgLigS1) window.bgLigS1(d,k,u);
+}
+window.bgLig=bgLig;
+new MutationObserver(function(ms){ ms.forEach(function(x){ var d=x.target;
+  if(d.open&&d.classList&&d.classList.contains('bglg')) bgLig(d); }); })
+  .observe(document.body,{subtree:true,attributes:true,attributeFilter:['open']});
+/* PNL-6 (EK-477): Oran basligi ipucu - macin MS 1-X-2 marji `data-marj`dan (kart
+   basina uzun title basilmasin diye). Kart ILK acildiginda bir kez yazilir. */
+function marjYaz(m){
+  if(m._mj) return; m._mj=1;
+  var v=m.getAttribute('data-marj');
+  var t='oran iddaa\u2019n\u0131n; olas\u0131l\u0131k marjdan ar\u0131nd\u0131r\u0131lm\u0131\u015f'
+    +(v?' (bu ma\u00e7ta marj %'+(100*parseFloat(v)).toFixed(1)+', MS 1-X-2)':' (bu ma\u00e7ta MS marj\u0131 yok)');
+  [].forEach.call(m.querySelectorAll('.gr table tr:first-child th:nth-last-child(2)'),function(th){ th.title=t; });
+}
+/* PNL-15 (EK-477): kart basligi KLAVYEYLE - tabindex/role/aria-expanded JS'te (kart
+   basina HTML baytı yok; acma zaten JS'tir). Enter/Space acar-kapar; basliktaki
+   skor kutusunda yazarken tetiklenmez. Tumunu ac/kapat da aria-expanded'i gunceller. */
+function kartAc(m,ac){
+  if(ac){ govdeAc(m); marjYaz(m); if(m.className.indexOf(' ac')<0) m.className+=' ac'; }
+  else m.className=m.className.replace(' ac','');
+  var b=m._mb||(m._mb=m.querySelector('.mb')); if(b) b.setAttribute('aria-expanded',ac?'true':'false');
+}
+[].slice.call(document.querySelectorAll('.mb')).forEach(function(b){
+  b.tabIndex=0; b.setAttribute('role','button'); b.setAttribute('aria-expanded','false');
+  b.onclick=function(e){
+    if(e.target.tagName==='INPUT') return;
+    var m=b.parentNode;
+    kartAc(m, m.className.indexOf(' ac')<0);   /* ilk acilis: govde DOM'a */
+  };
+  b.onkeydown=function(e){
+    if(e.target!==b) return;
+    if(e.key==='Enter'||e.key===' '||e.key==='Spacebar'){ e.preventDefault(); b.onclick(e); }
+  };
+});
+/* PNL-5 (EK-477): bekleyen kartta baslama zamani - `data-iso` TR saati (UTC+3, DST
+   yok - zaman.TR). "başladı" ya da "2 sa 15 dk"; sayfa acikken DAKIKADA bir, metin
+   yalniz DEGISINCE yazilir (yalniz bekleyen kartlar - birkac duzine dugum). */
+var BK=[];
+/* kendi secicisiyle (dilimin disindaki `kartlar`a dayanmaz - EK-477 CI duzeltmesi) */
+document.querySelectorAll('.m[data-no]').forEach(function(k){
+  if(k.getAttribute('data-bitti')!=='0'||k.getAttribute('data-ertelendi')==='1') return;
+  var s=(k.getAttribute('data-iso')||'').match(/^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)/);
+  var no=k.querySelector('.no'); if(!s||!no) return;
+  var e=document.createElement('b'); e.className='kb'; no.appendChild(e);
+  BK.push({e:e, t:Date.UTC(+s[1],+s[2]-1,+s[3],+s[4]-3,+s[5])});
+});
+function baslamaYaz(){
+  var simdi=Date.now();
+  BK.forEach(function(x){
+    var d=Math.round((x.t-simdi)/60000), s;
+    if(d<=0) s='ba\u015flad\u0131';
+    else if(d<60) s=d+' dk';
+    else if(d<1440) s=Math.floor(d/60)+' sa '+(d%60)+' dk';
+    else s=Math.floor(d/1440)+' g\u00fcn';
+    if(x.e._t!==s){ x.e.textContent=s; x.e._t=s; }
+  });
+}
+baslamaYaz(); if(BK.length) setInterval(baslamaYaz,60000);
+/* PNL-10: kartlardaki "Kaynaklar / nasil okunur" baglantisi sayfa notunu ACAR
+   (telefonda HTML'de katli gelir); atlama tarayicinin kendi #baglantisi. */
+document.addEventListener('click',function(e){
+  var a=e.target.closest&&e.target.closest('a.okl'); if(!a) return;
+  var d=document.getElementById(a.getAttribute('href').substring(1)); if(d) d.open=true;
+});
+function dvGorunur(){
+  /* *** DAVRANIS: rozet YALNIZ "Değer* var" cipi acikken gorunur.
+     Cip kapaninca <body>'den `dvac` DUSER. Kapali bir kolun
+     rozetini varsayilan gostermek, onu bir ONERI gibi sunmaktir. */
+  /* Regex YOK - ters-bolu + s dizisi Python kaynaginda GECERSIZ
+     KACISTIR ve DeprecationWarning uretir; bu yorumun kendisi de
+     ilk yazimda ayni tuzaga dustu (uyariyi ANLATAN metin uyariyi
+     URETTI). Kacis dizisi artik hicbir yerde YAZILI DEGIL.
+     Duz dize islemi ayni isi yapar ve uyari vermez. */
+  var a = !!F.bayrak.deger, b = document.body;
+  var p = b.className.split(' ').filter(function(x){
+    return x && x !== 'dvac'; });
+  if(a) p.push('dvac');
+  b.className = p.join(' ');
+  /* K6/PNL-3 (EK-471): "Değer EffEV ↓" siralamasi da YALNIZ cip acikken var -
+     kapali kolun anahtariyla siralamayi varsayilan menude sunmak onu bir
+     olcut gibi gosterirdi. <option hidden> iOS Safari'de gizlenmez: eklenir/silinir. */
+  var sel = document.getElementById('sr'), o = sel.querySelector('option[value="-eff"]');
+  if(a && !o){
+    o = document.createElement('option'); o.value = '-eff'; o.textContent = 'Değer EffEV ↓';
+    sel.insertBefore(o, sel.querySelector('option[value="-no"]'));
+  } else if(!a && o){
+    if(sel.value === '-eff') sel.value = 'bek';
+    sel.removeChild(o);
+  }
+}
+
+function cipTog(c){
+  var f=c.getAttribute('data-f'), v=c.getAttribute('data-v');
+  if(F[f][v]){ delete F[f][v]; c.className=c.className.replace(' on',''); }
+  else { F[f][v]=1; c.className+=' on'; }
+}
+[].slice.call(document.querySelectorAll('.cip,.tab')).forEach(function(c){
+  if(!c.getAttribute('data-f')) return;
+  c.onclick=function(){
+    if(c.className.indexOf('tab')>=0){
+      var mine=c.getAttribute('data-v');
+      [].slice.call(document.querySelectorAll('.tab')).forEach(function(t){
+        var vv=t.getAttribute('data-v');
+        if(vv!==mine){ delete F.durum[vv]; t.className=t.className.replace(' on',''); }
+      });
+    }
+    cipTog(c); dvGorunur(); ciz();
+  };
+});
+['q','d1','d2','sr'].forEach(function(i){
+  var e=document.getElementById(i); e.oninput=ciz; e.onchange=ciz;
+});
+
+/* ---- MARKET FILTRESI ARAYUZU (EK-307) ---- */
+function mkRozet(){
+  var t=mkSecili(), r=document.getElementById('mfr');
+  r.innerHTML=t.length; r.style.display=t.length?'inline-block':'none';
+}
+function mkSecCiz(){
+  var t=mkSecili(), h='';
+  t.forEach(function(x){
+    h+='<span class="msc">'+mkAd(x[0],x[1])
+      +'<i data-rma="'+x[0]+'" data-rms="'+x[1]+'" title="kaldır">✕</i></span>';
+  });
+  document.getElementById('msec').innerHTML=h;
+  [].slice.call(document.querySelectorAll('#msec i')).forEach(function(b){
+    b.onclick=function(){
+      mkTog(b.getAttribute('data-rma'), b.getAttribute('data-rms'));
+    };
+  });
+}
+/* *** SIRALAMA ETIKETI SECIME GORE DEGISIR - SABIT METIN YOK. ***
+   "2.5 UST p_cal" yazan bir kalem KG VAR seciliyken de oyle kalsaydi
+   kullanici neye gore siraladigini EKRANDAN OKUYAMAZDI.
+   Kalem yalniz secim VARKEN eklenir: secimsizken "ORT" tanimsizdir ve
+   tanimsiz bir anahtarla siralamak sessizce keyfi bir sira uretirdi. */
+function srGuncel(){
+  var sel=document.getElementById('sr'), cur=sel.value;
+  [].slice.call(sel.querySelectorAll('option')).forEach(function(o){
+    if(o.getAttribute('data-mkopt')) o.parentNode.removeChild(o);
+  });
+  var t=mkSecili();
+  if(!t.length){
+    if(cur==='mk'||cur==='-mk'||cur==='mko'||cur==='-mko') sel.value='bek';
+    return;
+  }
+  /* TEK MARKET: iki anahtar da AYNI SAYIDIR (tek bacak) - ikinci
+     kalemi basmak okuyani "iki farkli olcut var" diye yanıltirdi.
+     COKLU: EN ZAYIF BACAK once (varsayilan), ORT ikinci. */
+  if(t.length===1){
+    var et1=mkAd(t[0][0],t[0][1])+' yayın';
+    [['-mk','↓'],['mk','↑']].forEach(function(pr){
+      var o=document.createElement('option');
+      o.value=pr[0]; o.setAttribute('data-mkopt','1');
+      o.textContent=et1+' '+pr[1];
+      sel.appendChild(o);
+    });
+  } else {
+    [['-mk','En zayıf bacak (yayın) ↓'],['mk','En zayıf bacak (yayın) ↑'],
+     ['-mko','Seçili ORT (yayın) ↓'],['mko','Seçili ORT (yayın) ↑']].forEach(function(pr){
+      var o=document.createElement('option');
+      o.value=pr[0]; o.setAttribute('data-mkopt','1');
+      o.textContent=pr[1]+' ('+t.length+' seçim)';
+      sel.appendChild(o);
+    });
+  }
+  sel.value=cur;
+  if(sel.value!==cur) sel.value='bek';
+}
+function mkTog(a,sec){
+  if(!F.mk[a]) F.mk[a]={};
+  if(F.mk[a][sec]){
+    delete F.mk[a][sec];
+    if(!Object.keys(F.mk[a]).length) delete F.mk[a];
+  } else F.mk[a][sec]=1;
+  mkCipYaz();
+  mkRozet(); mkSecCiz(); srGuncel(); gvYaz(); ciz();
+}
+/* Market ciplerinin `on` sinifi F.mk'den - TEK YER (mkTog ve baglanti/hash geri yukleme, EK-500). */
+function mkCipYaz(){
+  [].slice.call(document.querySelectorAll('.mc')).forEach(function(c){
+    var ca=c.getAttribute('data-mkf'), cs=c.getAttribute('data-mks');
+    var on=!!(F.mk[ca] && F.mk[ca][cs]);
+    c.className=on ? (c.className.indexOf(' on')<0 ? c.className+' on'
+                                                   : c.className)
+                   : c.className.replace(' on','');
+  });
+}
+[].slice.call(document.querySelectorAll('.mc')).forEach(function(c){
+  c.onclick=function(){
+    mkTog(c.getAttribute('data-mkf'), c.getAttribute('data-mks'));
+  };
+});
+document.getElementById('mo').onchange=ciz;
+document.getElementById('mfb').onclick=function(){
+  var pa=document.getElementById('mpan'), a=pa.style.display==='none';
+  pa.style.display=a?'block':'none';
+  this.innerHTML=(a?'Market filtresi ▴':'Market filtresi ▾')
+    +'<span class="roz" id="mfr" style="display:none"></span>';
+  mkRozet();
+};
+/* ---- COKLU LIG FILTRESI ARAYUZU (07.11.2026, EK-496) ----
+   Kutucuklar `.cip` (data-f="lig"): tiklama yukaridaki cip dongusunden (cipTog -> F.lig),
+   "Temizle" `F`yi ve tum `.cip`leri zaten sifirlar. Burada yalniz: dugme (ac/kapa),
+   rozet (secili lig SAYISI), "Tumunu kaldir" (yalniz ligler) ve arama.
+   ARAMA: kutucuk anahtari Python'da (data-lara = panel.lig_ara_anahtari), sorgu burada
+   AYNI harf tablosuyla (LGH = panel.LIG_ARA_HARF) - "isvicre" Isvicre'yi bulur. */
+var LGH={"\u0131": "i", "\u0130": "i", "\u015f": "s", "\u015e": "s", "\u00e7": "c", "\u00c7": "c", "\u011f": "g", "\u011e": "g", "\u00f6": "o", "\u00d6": "o", "\u00fc": "u", "\u00dc": "u"};
+function lgNorm(s){
+  s=String(s||'').replace(/[^\x00-\x7f]/g,function(c){ return LGH.hasOwnProperty(c)?LGH[c]:c; });
+  s=s.toLowerCase();
+  if(s.normalize) s=s.normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  return s.replace(/\s+/g,' ').replace(/^ | $/g,'');
+}
+/* Izgara YOKSA (bugunku betik eski yapili bir sayfada - test_p125 kayitli sayfaya bugunku
+   JS'i takar) arayuz baglanmaz, hata da firlatilmaz; filtre F.lig bos = tum ligler. */
+var LPAN=document.getElementById('lpan'), FLR=document.getElementById('flr'), LQ=document.getElementById('lq');
+function lgRozet(){
+  if(!FLR) return;
+  var n=Object.keys(F.lig).length;
+  FLR.textContent=n; FLR.style.display=n?'inline-block':'none';
+}
+function lgAra(sifirla){
+  if(!LQ) return;
+  if(sifirla) LQ.value='';
+  var q=lgNorm(LQ.value);
+  [].forEach.call(document.querySelectorAll('#lizg .lc'),function(c){
+    c.style.display=(!q || c.getAttribute('data-lara').indexOf(q)>=0)?'':'none';
+  });
+}
+if(LPAN){
+(function(){
+  var s=document.createElement('style'); s.id='lgst'; s.textContent=".lpan .lust{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.lpan #lq{flex:1 1 160px;min-width:0;max-width:340px}.lpan .lsil{background:none;border:0;color:var(--mv);padding:6px 4px;font-size:12px}.lizg{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px;margin-top:8px}.lizg .lc{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0;text-align:left;border-radius:10px;padding:7px 10px;min-height:38px}.lc .lca{min-width:0;overflow-wrap:anywhere}.lc .lcn{color:var(--sn);font-size:11px;flex-shrink:0;font-variant-numeric:tabular-nums}.lc.on .lcn{color:#cae2ff}@media(pointer:coarse){.lizg .lc,.lpan #lq,.lpan .lsil{min-height:44px}}";
+  document.head.appendChild(s);
+})();
+document.getElementById('fl').onclick=function(){
+  var pa=document.getElementById('lpan'), a=pa.style.display==='none';
+  pa.style.display=a?'block':'none';
+  this.setAttribute('aria-expanded',a?'true':'false');
+  this.firstChild.nodeValue=a?'Ligler ▴':'Ligler ▾';
+};
+LQ.oninput=function(){ lgAra(false); };
+document.getElementById('lsil').onclick=function(){
+  F.lig={};
+  [].forEach.call(document.querySelectorAll('#lizg .lc'),function(c){
+    c.className=c.className.replace(' on','');
+  });
+  ciz();
+};
+}
+// ADIMLI ESIK (28.07.2026): eskiden range slider'di. Kaydirmak fare ile
+// hassas degil (5 puanlik adimi tutturmak zor) ve klavyeyle kullanimi
+// keyfi. Iki ok + gorunur deger daha kesin: her tiklama tam 5 puan.
+var gv=document.getElementById('gv');
+function gvYaz(){
+  var d=+gv.value;
+  // TEK HANE TUZAGI: d=5 iken 'p ≥ .5' yaziyordu, oysa esik 0.05.
+  // Okuyan kisi 0.5 sanar - on kat fark. Sifirla doldur.
+  // *** VE ARTIK NEYE BAKTIGINI DA YAZAR (29.08, EK-309): *** eskiden
+  // yalniz "p ≥ .90" yaziyordu ve o `p` HER ZAMAN EnOlasi idi; market
+  // secili iken ekranda BASKA sayilar duruyordu. Etiket buyuklugun
+  // ADINI tasimazsa ayni tuzak baska bir kilikta geri gelir.
+  var t=mkSecili(), nk=document.getElementById('gvk');
+  /* P121-A: esik YAYIN olasiligina bakar (sprint1/K: data-p = en olasi
+     OYNANABILIR secimin yayin degeri; market secili ise secili bacaklarin). */
+  if(nk) nk.innerHTML = !t.length ? 'en olası · oynanabilir (yayın)'
+    : (t.length===1 ? mkAd(t[0][0],t[0][1])+' (yayın)'
+                    : ('seçili '+t.length+' bacak · en zayıf (yayın)'));
+  document.getElementById('gvt').innerHTML =
+    d>0 ? ('p ≥ .'+(d<10?'0':'')+d) : 'kapalı';
+  document.getElementById('gva').disabled=(d<=0);
+  document.getElementById('gvb').disabled=(d>=95);
+}
+function gvKaydir(delta){
+  var d=Math.min(95,Math.max(0,(+gv.value)+delta));
+  if(d===+gv.value) return;
+  gv.value=d; gvYaz(); ciz();
+}
+document.getElementById('gva').onclick=function(){gvKaydir(-5);};
+document.getElementById('gvb').onclick=function(){gvKaydir(5);};
+gvYaz();
+/* TUMUNU AC / KAPAT (D3 M5): kartlar VE kartlardaki TUM katlilar - acik
+   varsayilanlilar (Deger, 13 aile) dahil. */
+function katlilar(ac){
+  [].forEach.call(document.querySelectorAll('div.m details'),function(d){ d.open=ac; });
+}
+/* *** TUMUNU AC - P125/1 (EK-431). *** (a) YALNIZ GORUNUR kartlar (filtreden
+   gecen; gizliler acilmaz); (b) lig tablosu katlisi (`details.bglg`) ACILMAZ -
+   tablo yalniz kullanici tiklayinca klonlanir (bgLig gozlemcisi ayni);
+   (c) ekran olcusu BIR kez; (d) 20'serlik partiler requestAnimationFrame ile -
+   899 kartlik sayfa tek blokta donuyordu. Kullanici gozuyle sonuc ayni:
+   bitince gorunur kartlarin hepsi acik. Bitis `window.tumuAcBitti` (testler).
+   "Tumunu kapat" ya da yeni bir "Tumunu ac" suren partiyi KESER (nesil). */
+var acNesil=0, acDug=document.getElementById('ac'), AC_ET=acDug.textContent;
+/* PNL-2 (EK-471): partiler boyunca dugme ILERLEMEYI yazar ("açılıyor 120/326") -
+   326 kartlik sayfa telefonda saniyelerce suruyor ve dugme eskiden sessizdi.
+   Bitince (ya da "Tumunu kapat" keserse) eski etiket geri gelir. */
+acDug.onclick=function(){
+  var nesil=++acNesil, masa=ktMasaustu(), i=0;
+  var gor=kartlar.filter(function(m){ return m.className.indexOf(' gizli')<0; });
+  window.tumuAcBitti=false;
+  (function parti(){
+    if(nesil!==acNesil) return;
+    for(var son=Math.min(i+20,gor.length); i<son; i++){
+      var m=gor[i];
+      govdeAc(m,masa);
+      kartAc(m,true);
+      [].forEach.call(m.querySelectorAll('details'),function(d){
+        if(!d.classList.contains('bglg')) d.open=true; });
+    }
+    if(i<gor.length){ acDug.textContent='açılıyor '+i+'/'+gor.length; requestAnimationFrame(parti); }
+    else { acDug.textContent=AC_ET; window.tumuAcBitti=true; }
+  })();
+};
+document.getElementById('kp').onclick=function(){
+  acNesil++; window.tumuAcBitti=false; acDug.textContent=AC_ET;
+  kartlar.forEach(function(m){ if(m.className.indexOf(' ac')>=0) kartAc(m,false); });
+  katlilar(false);
+};
+/* Temizle = sifirla + ciz. `sifirla` CIZMEZ: baglanti/hash geri yukleme (EK-500) once
+   sifirlar, sonra hash'teki filtreyi kurar ve BIR kez cizer. Hash'i ciz() bosaltir. */
+document.getElementById('tm').onclick=function(){ sifirla(); ciz(); };
+function sifirla(){
+  dgSifirla();
+  document.getElementById('q').value=''; lgAra(true);
+  document.getElementById('d1').value=''; document.getElementById('d2').value='';
+  gv.value=0; gvYaz();
+  F={durum:{},uyum:{},bayrak:{},mk:{},lig:{}};
+  dvGorunur();
+  var mo=document.getElementById('mo'); if(mo) mo.checked=false;
+  [].slice.call(document.querySelectorAll('.mc')).forEach(function(c){
+    c.className=c.className.replace(' on','');
+  });
+  mkRozet(); mkSecCiz(); srGuncel(); gvYaz();
+  [].slice.call(document.querySelectorAll('.cip,.tab')).forEach(function(c){
+    c.className=c.className.replace(' on','');
+  });
+  hzSifirla();
+  golSifirla();
+}
+
+/* --- skor girisi --- */
+var SK={};
+document.addEventListener('input',function(e){
+  var i=e.target; if(!i.getAttribute || !i.getAttribute('data-sk')) return;
+  var no=i.getAttribute('data-no');
+  SK[no]=SK[no]||{}; SK[no][i.getAttribute('data-sk')]=i.value.replace(/^\s+|\s+$/g,'');
+  kutuCiz();
+});
+function kutuCiz(){
+  var sat=[];
+  Object.keys(SK).sort(function(a,b){return a-b;}).forEach(function(no){
+    var v=SK[no]; if(!v.ms) return;
+    var k=document.querySelector('.m[data-no="'+no+'"]');
+    var ad=k.querySelector('.ad').innerHTML.replace('–','-');
+    sat.push('#'+no+' '+ad+': IY '+(v.iy||'?')+' | MS '+v.ms);
+  });
+  var kutu=document.getElementById('kutu');
+  if(!sat.length){ if(kutu) kutu.parentNode.removeChild(kutu); return; }
+  if(!kutu){
+    kutu=document.createElement('div'); kutu.id='kutu';
+    // KATLANABILIR (28.07.2026): kutu 400px genisliginde ve position:fixed.
+    // Telefonda ekranin buyuk kismini kapatip mac listesini blokluyordu.
+    // Artik basligina tiklanarak katlanir; MOBILDE VARSAYILAN KATLI acilir
+    // (skor girerken liste gorunur kalsin) ve tam genislige yayilir.
+    kutu.innerHTML='<h5 id="kbas">Sonuç girişi — <span id="sy2"></span>'
+      +'<span class="kok" aria-hidden="true"></span></h5>'
+      +'<div id="kgov"><textarea id="tx" readonly></textarea>'
+      +'<div class="sr"><button id="kop">Kopyala</button>'
+      +'<button id="sil">Temizle</button></div></div>';
+    if(window.innerWidth<=760) kutu.className='kk';
+    document.body.appendChild(kutu);
+    document.getElementById('kbas').onclick=function(){
+      kutu.className = kutu.className.indexOf('kk')>=0 ? '' : 'kk';
+    };
+    document.getElementById('kop').onclick=function(){
+      var t=document.getElementById('tx'); t.removeAttribute('readonly');
+      t.select(); t.setSelectionRange(0,99999);
+      try{ document.execCommand('copy');
+        this.innerHTML='Kopyalandı ✓';
+        var b=this; setTimeout(function(){b.innerHTML='Kopyala';},1600);
+      }catch(err){}
+      t.setAttribute('readonly','readonly');
+    };
+    document.getElementById('sil').onclick=function(){
+      SK={};
+      [].slice.call(document.querySelectorAll('[data-sk]')).forEach(function(i){i.value='';});
+      kutuCiz();
+    };
+  }
+  document.getElementById('sy2').innerHTML=sat.length+' maç';
+  document.getElementById('tx').value='Sonuçlar:\n'+sat.join('\n');
+}
+/* ===== GOL / BEKLENEN GOL FILTRESI (EK-501; anlatim panel.py JS_GOL ustunde) ===== */
+var GOLA=[["lt", "Beklenen gol (\u03bb)", "Toplam", "\u03bb toplam", [0], 0], ["le", "Beklenen gol (\u03bb)", "Ev", "\u03bb ev", [1], 0], ["ld", "Beklenen gol (\u03bb)", "Dep", "\u03bb dep", [2], 0], ["ega", "Genel \u00b7 ma\u00e7 ba\u015f\u0131", "Ev att\u0131\u011f\u0131", "Ev genel A", [3], 0], ["egy", "Genel \u00b7 ma\u00e7 ba\u015f\u0131", "Ev yedi\u011fi", "Ev genel Y", [4], 0], ["dga", "Genel \u00b7 ma\u00e7 ba\u015f\u0131", "Dep att\u0131\u011f\u0131", "Dep genel A", [5], 0], ["dgy", "Genel \u00b7 ma\u00e7 ba\u015f\u0131", "Dep yedi\u011fi", "Dep genel Y", [6], 0], ["eia", "\u0130\u00e7 / d\u0131\u015f saha \u00b7 ma\u00e7 ba\u015f\u0131", "Ev evinde att\u0131\u011f\u0131", "Ev evinde A", [7], 0], ["eiy", "\u0130\u00e7 / d\u0131\u015f saha \u00b7 ma\u00e7 ba\u015f\u0131", "Ev evinde yedi\u011fi", "Ev evinde Y", [8], 0], ["dda", "\u0130\u00e7 / d\u0131\u015f saha \u00b7 ma\u00e7 ba\u015f\u0131", "Dep deplasmanda att\u0131\u011f\u0131", "Dep depte A", [9], 0], ["ddy", "\u0130\u00e7 / d\u0131\u015f saha \u00b7 ma\u00e7 ba\u015f\u0131", "Dep deplasmanda yedi\u011fi", "Dep depte Y", [10], 0], ["nm", "\u00d6rneklem", "En az ma\u00e7 (i\u00e7/d\u0131\u015f, iki tak\u0131m)", "\u0130\u00e7/d\u0131\u015f ma\u00e7", [11, 12], 1]], GOLN=13, GF={}, GK=[], GIN={}, GTM=0, GS=null, GVE=null, GO=null, GFR=null;
+kartlar.forEach(function(k){
+  var d=(k.getAttribute('data-gf')||'').split(','), a=[];
+  for(var i=0;i<GOLN;i++) a.push(d[i]===undefined||d[i]===''?NaN:parseFloat(d[i]));
+  GF[k.getAttribute('data-no')]=a;
+});
+function gSayi(s){
+  s=String(s===undefined||s===null?'':s).replace(/^\s+|\s+$/g,'').replace(',','.');
+  if(s==='') return null;
+  return /^(\d+(\.\d*)?|\.\d+)$/.test(s)?parseFloat(s):NaN;
+}
+function golOku(){
+  GK=[];
+  GOLA.forEach(function(f){
+    var g=GIN[f[0]]||{}, c={k:f[0],i:f[4],a:NaN,b:NaN,f:f}, n=0;
+    ['a','b'].forEach(function(u){
+      var e=g[u]; if(!e) return;
+      var x=gSayi(e.value), bad=(x!==null && isNaN(x));
+      if(e.classList.contains('gfh')!==bad) e.classList.toggle('gfh',bad);
+      if(bad) e.setAttribute('aria-invalid','true'); else e.removeAttribute('aria-invalid');
+      if(x!==null && !bad){ c[u]=x; n++; }
+    });
+    if(n) GK.push(c);
+  });
+  golCip();
+}
+function gorGol(k){
+  if(!GK.length) return true;
+  var d=GF[k.getAttribute('data-no')]||[];
+  for(var i=0;i<GK.length;i++){
+    var c=GK[i];
+    for(var j=0;j<c.i.length;j++){
+      var x=d[c.i[j]];
+      if(x===undefined || isNaN(x) || (!isNaN(c.a) && x<c.a) || (!isNaN(c.b) && x>c.b)) return false;
+    }
+  }
+  return true;
+}
+function golEksik(k){
+  var d=GF[k.getAttribute('data-no')]||[];
+  return GK.some(function(c){ return c.i.some(function(i){ return d[i]===undefined || isNaN(d[i]); }); });
+}
+function golMetin(c,oz){
+  var a=!isNaN(c.a), b=!isNaN(c.b);
+  return c.f[3]+(a&&b ? ' '+c.a+'\u2013'+c.b : (a ? (oz?'>=':' \u2265 ')+c.a : (oz?'<=':' \u2264 ')+c.b));
+}
+function golOzet(){ return GK.map(function(c){ return golMetin(c,true); }).join(', '); }
+function golHash(){
+  return GK.map(function(c){ return c.k+':'+(isNaN(c.a)?'':c.a)+'-'+(isNaN(c.b)?'':c.b); });
+}
+function golHashKur(a){
+  (a||[]).forEach(function(s){
+    var m=/^([a-z]+):([^-]*)-(.*)$/.exec(s), g=m && GIN.hasOwnProperty(m[1]) && GIN[m[1]];
+    if(!g) return;
+    [['a',m[2]],['b',m[3]]].forEach(function(p){
+      var x=gSayi(p[1]); if(g[p[0]] && x!==null && !isNaN(x)) g[p[0]].value=String(x);
+    });
+  });
+  golOku();
+}
+function golSifirla(){
+  for(var k in GIN){ for(var u in GIN[k]) GIN[k][u].value=''; }
+  golOku();
+}
+function golCip(){
+  if(!GO) return;
+  var h='';
+  GK.forEach(function(c){
+    h+='<button type="button" class="msc" data-gsil="'+c.k+'" title="ko\u015fulu kald\u0131r">'+golMetin(c,false)+' <i>\u2715</i></button>';
+  });
+  if(h) h='<span class="lbl">Gol filtresi</span>'+h+'<span class="gfcv" id="gfcv"></span>';
+  if(GO._h!==h){ GO.innerHTML=h; GO._h=h; }
+  GO.hidden=!GK.length;
+}
+function golYaz(n){
+  if(GFR){ GFR.textContent=GK.length; GFR.style.display=GK.length?'inline-block':'none'; }
+  if(!GS) return;
+  var v=0;
+  if(GK.length) kartlar.forEach(function(k){ if(gorTemel(k) && gorYedek(k) && gorMarket(k) && golEksik(k)) v++; });
+  GS.textContent=GK.length ? 'Gol filtresi: '+GK.length+' ko\u015ful \u00b7 '+n+' ma\u00e7' : 'Gol filtresi: ko\u015ful yok';
+  GVE.textContent=GK.length ? 'veri yok: '+v+' ma\u00e7' : '';
+  var cv=document.getElementById('gfcv'); if(cv) cv.textContent=n+' ma\u00e7 \u00b7 veri yok '+v;
+}
+function golDegisti(){ clearTimeout(GTM); golOku(); ciz(); }
+var MFB=document.getElementById('mfb'), MPAN=document.getElementById('mpan');
+if(MFB && MPAN && fb){
+  (function(){
+    var s=document.createElement('style'); s.id='gfst'; s.textContent="#gpan .gfiz{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:8px 12px}.gfg{background:#12171e;border:0.5px solid #222932;border-radius:12px;padding:6px 8px 4px;min-width:0}.gfg .mad{display:block;margin:0 0 4px}.gfs{display:grid;grid-template-columns:minmax(0,1fr) 66px 66px;gap:6px;align-items:center;margin:0 0 4px;font-size:12px;color:var(--tx)}.gfs>span{min-width:0;overflow-wrap:anywhere}#gpan input{min-width:0;width:100%;flex:none;box-sizing:border-box;padding:5px 7px}#gpan input.gfh{border-color:var(--border-danger);box-shadow:inset 0 0 0 1px var(--border-danger)}.gfa{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-top:8px;font-size:12px;color:var(--sn)}#gfs{color:var(--tx);font-weight:600}#gft{background:none;border:0;color:var(--mv);padding:6px 4px;font-size:12px}.gfo{margin:-6px 0 8px}.gfo[hidden]{display:none}.gfo .msc{cursor:pointer;font-family:inherit}.gfo .gfcv{color:var(--sn);font-size:11px}@media(max-width:760px){.fbar:not(.genis) #gfb{display:none}}@media(pointer:coarse){#gpan input,#gft,.gfo .msc{min-height:44px}#gpan input{font-size:16px}}";
+    document.head.appendChild(s);
+  })();
+  MFB.insertAdjacentHTML('afterend','<button type="button" id="gfb" class="mfb" aria-expanded="false" aria-controls="gpan">Gol filtresi \u25be<span class="roz" id="gfr" style="display:none"></span></button>');
+  var gh='', gr=null;
+  GOLA.forEach(function(f){
+    if(f[1]!==gr){ gh+=(gr===null?'':'</div>')+'<div class="gfg"><div class="mad">'+f[1]+'</div>'; gr=f[1]; }
+    var inp=function(u,et){ return '<input type="text" inputmode="decimal" autocomplete="off" data-gk="'+f[0]
+      +'" data-gu="'+u+'" placeholder="'+et+'" aria-label="'+f[2]+' '+et+'">'; };
+    gh+='<div class="gfs"><span>'+f[2]+'</span>'+inp('a','en az')+(f[5]?'<span></span>':inp('b','en \u00e7ok'))+'</div>';
+  });
+  MPAN.insertAdjacentHTML('afterend','<div class="mpan gpan" id="gpan" style="display:none"><div class="gfiz">'+gh+'</div></div>'
+    +'<div class="gfa"><span id="gfs"></span><span id="gfv"></span><button type="button" id="gft">Gol filtresini temizle</button></div>'
+    +'<div class="mnot">'+"De\u011ferler kart\u0131n <b>Tak\u0131m istatistikleri</b> tablosundaki <b>ma\u00e7 ba\u015f\u0131</b> ortalamalar (analiz an\u0131na kadar) ve ba\u015fl\u0131ktaki <b>\u03bb</b>. Ko\u015fullar <b>birlikte (VE)</b> \u00e7al\u0131\u015f\u0131r, s\u0131n\u0131r dahil; virg\u00fcl de olur (1,5). De\u011feri olmayan ma\u00e7 <b>elenir</b> ve <b>veri yok</b> say\u0131l\u0131r (ba\u011flam penceresi d\u0131\u015f\u0131 ya da i\u00e7/d\u0131\u015f ma\u00e7\u0131 0) \u2014 d\u00fc\u015f\u00fck de\u011fer ile ayn\u0131 \u015fey de\u011fildir."+'</div></div>');
+  fb.insertAdjacentHTML('afterend','<div class="msec gfo" id="gfo" hidden></div>');
+  GS=document.getElementById('gfs'); GVE=document.getElementById('gfv'); GO=document.getElementById('gfo'); GFR=document.getElementById('gfr');
+  [].forEach.call(document.querySelectorAll('#gpan input'),function(e){
+    var k=e.getAttribute('data-gk'); (GIN[k]=GIN[k]||{})[e.getAttribute('data-gu')]=e;
+    e.oninput=function(){ clearTimeout(GTM); GTM=setTimeout(golDegisti,200); };
+    e.onchange=golDegisti;
+  });
+  document.getElementById('gfb').onclick=function(){
+    var p=document.getElementById('gpan'), a=p.style.display==='none';
+    p.style.display=a?'block':'none'; this.setAttribute('aria-expanded',a?'true':'false');
+    this.firstChild.nodeValue=a?'Gol filtresi \u25b4':'Gol filtresi \u25be';
+  };
+  document.getElementById('gft').onclick=function(){ golSifirla(); ciz(); };
+  GO.onclick=function(e){
+    var b=e.target.closest && e.target.closest('[data-gsil]'), g=b && GIN[b.getAttribute('data-gsil')];
+    if(!g) return;
+    for(var u in g) g[u].value='';
+    golDegisti();
+  };
+}
+/* ===== HAZIR FILTRELER (EK-502; anlatim panel.py JS_HAZIR ustunde) ===== */
+var HZF=[["1", "guclu", "2.5 \u00dcst \u00b7 s\u0131k\u0131", "t=bek&m=25~ust&o=-mk&p=65&gf=lt:3-,eia:1.5-,dda:1.2-,eiy:1-,ddy:1-,nm:5-", "%83 \u00b7 piy %71", "Ge\u00e7mi\u015f: %83 tuttu, piyasa %71 bekliyordu (66 ma\u00e7). TEST \u2014 kesin de\u011fil."], ["2", "guclu", "2.5 \u00dcst \u00b7 gev\u015fek", "t=bek&m=25~ust&o=-mk&p=65&gf=lt:3-,eiy:1-,ddy:1-,nm:5-", "%79 \u00b7 piy %70", "Ge\u00e7mi\u015f: %79 tuttu, piyasa %70 bekliyordu (117 ma\u00e7). TEST \u2014 kesin de\u011fil."], ["3", "guclu", "3.5 Alt", "t=bek&m=35~alt&o=-mk&p=70&gf=lt:-2.8,eia:-1.8,dda:-1.5,nm:5-", "%89 \u00b7 piy %74", "Ge\u00e7mi\u015f: %89 tuttu, piyasa %74 bekliyordu (80 ma\u00e7). TEST \u2014 kesin de\u011fil."], ["4", "guclu", "1X", "t=bek&m=cs~1x&o=-mk&p=80&gf=ld:-1.4,eiy:-1.3,dda:-1.4,nm:5-", "%91 \u00b7 piy %86", "Ge\u00e7mi\u015f: %91 tuttu, piyasa %86 bekliyordu (85 ma\u00e7). Oran d\u00fc\u015f\u00fck. TEST \u2014 kesin de\u011fil."], ["5", "guclu", "MS 1", "t=bek&m=ms~1&o=-mk&p=65&gf=le:1.6-,ld:-1.2,nm:5-", "%80 \u00b7 piy %72", "Ge\u00e7mi\u015f: %80 tuttu, piyasa %72 bekliyordu (46 ma\u00e7). TEST \u2014 kesin de\u011fil."], ["6", "olasilik", "KG Var", "t=bek&m=kg~var&o=-mk&p=60", "%67 \u00b7 piy %64", "Ge\u00e7mi\u015f: %67 tuttu, piyasa %64 bekliyordu; gol filtresi i\u015fe yaramad\u0131. TEST \u2014 kesin de\u011fil."], ["7", "olasilik", "2.5 Alt", "t=bek&m=25~alt&o=-mk&p=50", "%63 \u00b7 piy %54", "Ge\u00e7mi\u015f: %63 tuttu, piyasa %54 bekliyordu (126 ma\u00e7); banko de\u011fil. TEST \u2014 kesin de\u011fil."], ["8", "olasilik", "MS 2", "t=bek&m=ms~2&o=-mk&p=70", "zay\u0131f", "Zay\u0131f: son 5 haftada piyasa kadar tuttu (%66 / 67); yaln\u0131z y\u00fcksek olas\u0131l\u0131k, az bahis. TEST \u2014 kesin de\u011fil."], ["9", "olasilik", "X2", "t=bek&m=cs~x2&o=-mk&p=80", "zay\u0131f", "Zay\u0131f: son 5 haftada piyasan\u0131n alt\u0131nda (%78 / 81); ar\u015fivde p \u2265 .80 %89 / 85. TEST \u2014 kesin de\u011fil."], ["10", "bilgi", "3.5 \u00dcst", "t=bek&m=35~ust&o=-mk&p=50&gf=lt:3.4-", "\u00f6nerilmez", "\u00d6nerilmez: gol filtresiyle %62 tuttu (52 ma\u00e7), isabet hedefi i\u00e7in d\u00fc\u015f\u00fck. Yaln\u0131z bilgi."], ["11", "bilgi", "KG Yok", "t=bek&m=kg~yok&o=-mk&p=50", "\u00f6nerilmez", "\u00d6nerilmez: %50 tuttu, piyasa %53 bekliyordu. Yaln\u0131z bilgi."], ["12", "benim", "2.5\u00dc + KG (Melih)", "t=bek&u=NOTR,UYUMLU&m=25~ust,kg~var&o=-mko&p=65", "kullan\u0131c\u0131n\u0131n kendi filtresi", "Kullan\u0131c\u0131n\u0131n kendi filtresi: 2.5 \u00dcst + KG Var, uyum N\u00f6tr / Uyumlu, p \u2265 .65, ORT s\u0131ralamas\u0131."]], HZG=[["guclu", "G\u00fc\u00e7l\u00fc", "hzye"], ["olasilik", "Yaln\u0131z olas\u0131l\u0131k", "hzsa"], ["bilgi", "Bilgi", "hzgr"], ["benim", "Benim", "hzmv"]], HZK=["d1", "d2", "g", "l", "xy"], HZT="g=1", HZ2=["Ingiltere Championship", "Brezilya Serie B", "Ispanya LaLiga 2", "Turkiye 1 Lig", "Italya Serie B", "Fransa Ligue 2", "Almanya Bundesliga 2", "Hollanda Eerstedivisie"], YDR=new RegExp("\\bJong\\b|\\bII\\b|U2[1-3]\\b|U19\\b"), YDI=["Willem II"],
+    HZ='', XY=false, YDK={}, HZB=null, HZP=null;
+kartlar.forEach(function(k){
+  var a=k.querySelector('.ad'); YDK[k.getAttribute('data-no')]=!!(a && yedekMi(a.textContent));
+});
+function yedekMi(s){
+  return String(s).split(' '+String.fromCharCode(8211)+' ').some(function(t){
+    return YDR.test(t) && !YDI.some(function(x){ return t.indexOf(x)>=0; }); });
+}
+window.yedekMi=yedekMi;
+function gorYedek(k){ return !XY || !YDK[k.getAttribute('data-no')]; }
+function hzBul(no){ for(var i=0;i<HZF.length;i++){ if(HZF[i][0]===no) return HZF[i]; } return null; }
+function hzImza(v){
+  v=v||{};
+  return HK.filter(function(k){ return k!=='hz' && HZK.indexOf(k)<0; }).map(function(k){
+    return k+'='+(v[k]||[]).slice().sort().join(','); }).join('&');
+}
+function hzUygula(no){
+  var f=hzBul(no); if(!f) return;
+  var cur=hashOku(hashKur())||{}, s=[f[3]];
+  HZK.forEach(function(k){ if(cur[k]) s.push(k+'='+cur[k].map(encodeURIComponent).join(',')); });
+  if(!cur.d1 && !cur.d2 && !cur.g) s.push(HZT);
+  s.push('hz='+no);
+  hashUygula(s.join('&'));
+}
+function hzHashKur(v){
+  XY=!!(v.xy && v.xy[0]==='1');
+  HZ=v.hz ? v.hz[0] : '';           /* gecerliligi hzYaz denetler (bilinmeyen / tutarsiz -> '') */
+  var y=document.getElementById('hzy'); if(y) y.checked=XY;
+}
+function hzSifirla(){ HZ=''; XY=false; var y=document.getElementById('hzy'); if(y) y.checked=false; }
+function hzOzet(){
+  var f=HZ && hzBul(HZ), p=[];
+  if(f) p.push('haz\u0131r: '+f[2]);
+  if(XY) p.push('yedek tak\u0131mlar gizli');
+  return p.join(' \u00b7 ');
+}
+function hzLigBir(){
+  return [].map.call(document.querySelectorAll('#lizg .lc'),function(c){ return c.getAttribute('data-v'); })
+    .filter(function(v){ return HZ2.indexOf(v)<0; }).sort();
+}
+function hzIkinci(){
+  var b=hzLigBir(), l=Object.keys(F.lig).sort();
+  return !!b.length && JSON.stringify(b)===JSON.stringify(l);
+}
+function hzLig(a){
+  [].forEach.call(document.querySelectorAll('#lizg .lc'),function(c){
+    var v=c.getAttribute('data-v'); if((a.indexOf(v)>=0)!==!!F.lig[v]) cipTog(c);
+  });
+  ciz();
+}
+function hzYaz(){
+  if(HZ){ var f=hzBul(HZ); if(!f || hzImza(hashOku(hashKur()))!==hzImza(hashOku(f[3]))) HZ=''; }
+  if(!HZB) return;
+  var f2=HZ && hzBul(HZ), ac=HZP.style.display!=='none', i2=hzIkinci(), c2=document.getElementById('hz2'),
+      n=(XY?1:0)+(i2?1:0), r=document.getElementById('hzr');
+  var t=(f2?'Haz\u0131r: '+f2[2]:'Haz\u0131r filtreler')+(ac?' \u25b4':' \u25be');
+  if(HZB.firstChild.nodeValue!==t) HZB.firstChild.nodeValue=t;
+  r.textContent=n; r.style.display=n?'inline-block':'none';
+  if(c2) c2.checked=i2;
+  [].forEach.call(HZP.querySelectorAll('[data-hz]'),function(b){
+    var on=b.getAttribute('data-hz')===HZ;
+    if(b.classList.contains('on')!==on){ b.classList.toggle('on',on); b.setAttribute('aria-pressed',on?'true':'false'); }
+  });
+}
+var HZY=document.getElementById('gfb')||document.getElementById('mfb'),
+    HZA=document.getElementById('gpan')||document.getElementById('mpan');
+if(HZY && HZA && fb){
+  (function(){
+    var s=document.createElement('style'); s.id='hzst'; s.textContent=".hzg{margin:0 0 8px;min-width:0}.hzg .mad{display:block;margin:0 0 4px}.hzl{display:flex;flex-wrap:wrap;gap:6px}.hzd{padding:6px 11px;border-radius:14px;border:0.5px solid var(--cz);background:transparent;color:var(--tx);font-size:12px;font-family:inherit;cursor:pointer;text-align:left;max-width:100%;overflow-wrap:anywhere}.hzd small{color:var(--sn);font-size:10.5px;margin-left:5px}.hzd.hzye{border-color:var(--border-success)}.hzd.hzsa{border-color:#8a6d1f}.hzd.hzmv{border-color:#1f6feb}.hzd.on{background:var(--bg-accent);border-color:#1f6feb;color:#cae2ff}.hzd.on.hzye{background:var(--bg-success);border-color:var(--border-success);color:#c3f0cd}.hzd.on.hzsa{background:#2a2010;border-color:#8a6d1f;color:#f7e2ac}.hzd.on.hzgr{background:#21262d;border-color:#8b949e;color:#e6edf3}.hzd.on small{color:inherit}.hzo{display:flex;flex-wrap:wrap;gap:0 18px}@media(max-width:760px){.fbar:not(.genis) #hzb{display:none}}@media(pointer:coarse){.hzd,.hzo .mor{min-height:44px}}";
+    document.head.appendChild(s);
+  })();
+  HZY.insertAdjacentHTML('afterend','<button type="button" id="hzb" class="mfb" aria-expanded="false" aria-controls="hpan">Haz\u0131r filtreler \u25be<span class="roz" id="hzr" style="display:none"></span></button>');
+  var hh='';
+  HZG.forEach(function(g){
+    var d=HZF.filter(function(f){ return f[1]===g[0]; });
+    if(!d.length) return;
+    hh+='<div class="hzg"><div class="mad">'+g[1]+'</div><div class="hzl">'+d.map(function(f){
+      return '<button type="button" class="hzd '+g[2]+'" data-hz="'+f[0]+'" aria-pressed="false" title="'+hk(f[5])+'">'
+        +hk(f[2])+'<small>'+hk(f[4])+'</small></button>'; }).join('')+'</div></div>';
+  });
+  HZA.insertAdjacentHTML('afterend','<div class="mpan hpan" id="hpan" style="display:none">'+hh
+    +'<div class="hzo">'+(document.getElementById('lizg')?'<label class="mor"><input type="checkbox" id="hz2"> 2. ligleri gizle</label>':'')
+    +'<label class="mor"><input type="checkbox" id="hzy"> Yedek tak\u0131mlar\u0131 gizle</label></div>'
+    +'<div class="mnot">'+"Dokununca tarif tek seferde kurulur: <b>tarih ve lig se\u00e7imin korunur</b> (tarih se\u00e7ili de\u011filse bug\u00fcn + yar\u0131n); \u00f6nceki market, gol, uyum, e\u015fik, s\u0131ralama ve arama s\u0131f\u0131rlan\u0131r. Bir filtreyi <b>elle de\u011fi\u015ftirince</b> i\u015faret kalkar, filtreler yerinde kal\u0131r. Y\u00fczdeler ge\u00e7mi\u015f \u00f6l\u00e7\u00fcmd\u00fcr (Cowork, 06.12): <b>TEST, kesin de\u011fil</b> \u2014 bahis tavsiyesi de\u011fildir."+'</div></div>');
+  HZB=document.getElementById('hzb'); HZP=document.getElementById('hpan');
+  HZB.onclick=function(){
+    var a=HZP.style.display==='none';
+    HZP.style.display=a?'block':'none'; HZB.setAttribute('aria-expanded',a?'true':'false'); hzYaz();
+  };
+  HZP.onclick=function(e){
+    var b=e.target.closest && e.target.closest('[data-hz]'); if(b) hzUygula(b.getAttribute('data-hz'));
+  };
+  document.getElementById('hzy').onchange=function(){ XY=this.checked; ciz(); };
+  var C2=document.getElementById('hz2');
+  if(C2) C2.onchange=function(){
+    if(!C2.checked){ hzLig([]); return; }
+    C2.checked=false;
+    if(!Object.keys(F.lig).length){ hzLig(hzLigBir()); return; }
+    fbSerit('Lig se\u00e7iminin yerine 1. lig listesi gelecek',0);
+    var u=document.createElement('button'); u.type='button'; u.textContent='Uygula';
+    u.onclick=function(){ FBS.hidden=true; hzLig(hzLigBir()); };
+    FBS.insertBefore(u,FBS.lastChild);
+  };
+}
+/* ===== FILTRE <-> BAGLANTI + DISA AKTAR (EK-500; anlatim panel.py JS_BAGLANTI ustunde) ===== */
+var HK=["t", "q", "d1", "d2", "g", "u", "w", "l", "m", "mo", "o", "p", "gf", "hz", "xy"], HT={"bek": "bek", "bit": "son", "bas": "ok", "bar": "x"}, HG=[[0, "bug\u00fcn"], [1, "bug\u00fcn+1"], [3, "+3 g\u00fcn"], [7, "+7 g\u00fcn"]], XCSS=".fbxb{background:var(--k1);border:0.5px solid var(--cz);border-radius:10px;padding:10px 12px;margin:0 0 12px;font-size:12.5px;line-height:1.5;color:var(--sn);overflow-wrap:anywhere}.fbxb b{color:var(--tx)}.fbxb a{color:var(--mv)}.fbxu{display:block;margin-top:4px;color:var(--text-warning)}.fbxa{display:none}.m>.mb{position:relative}.fbxl{position:absolute;inset:0;z-index:2;cursor:pointer}.fbxa:checked~.dt{display:block}.fbxa:checked~.mb .ok{transform:rotate(180deg);opacity:1}@media(max-width:760px){.fbxa:checked~.dt{display:flex;flex-direction:column}}.fbxs{margin:8px 0 2px;font-size:12px;font-weight:600;color:var(--sn)}", DCK=300;
+var D1=document.getElementById('d1'), D2=document.getElementById('d2'), DG=null, HSON=null;
+(function(){
+  var s=document.createElement('style'); s.id='fbst'; s.textContent="#fbsr{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;width:max-content;max-width:calc(100vw - 32px);box-sizing:border-box;display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--k2);border:0.5px solid var(--cz);border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.4;color:var(--tx);box-shadow:0 6px 18px rgba(0,0,0,.55)}#fbsr[hidden]{display:none}#fbsr>span{flex:1 1 200px;min-width:0;overflow-wrap:anywhere}#fbsr input{flex:1 1 220px;min-width:0}@media(pointer:coarse){#fbsr button,#fbsr input{min-height:44px}}";
+  document.head.appendChild(s);
+})();
+if(D1 && D2){
+  DG=document.createElement('select'); DG.id='fbdg'; DG.setAttribute('aria-label','tarih modu');
+  DG.title='g\u00f6reli tarih: kaydedilen ba\u011flant\u0131 her g\u00fcn g\u00fcncel aral\u0131\u011f\u0131 g\u00f6sterir';
+  [['','sabit']].concat(HG).forEach(function(x){
+    var o=document.createElement('option'); o.value=String(x[0]); o.textContent=x[1]; DG.appendChild(o);
+  });
+  D2.parentNode.insertBefore(DG,D2.nextSibling);
+  DG.onchange=function(){ dgUygula(); ciz(); };
+  [D1,D2].forEach(function(e){ ['input','change'].forEach(function(t){
+    e.addEventListener(t,function(){ if(DG.value!==''){ DG.value=''; hashYaz(); } });
+  }); });
+}
+function dgSifirla(){ if(DG) DG.value=''; }
+function trGun(n){ return new Date(Date.now()+10800000+n*86400000).toISOString().substring(0,10); }
+function dgUygula(){
+  if(!DG || DG.value==='') return;
+  D1.value=trGun(0); D2.value=trGun(+DG.value);
+}
+function cipBul(f,v){
+  var c=document.querySelectorAll('.cip[data-f="'+f+'"],.tab[data-f="'+f+'"]');
+  for(var i=0;i<c.length;i++){ if(c[i].getAttribute('data-v')===v) return c[i]; }
+  return null;
+}
+function hashKur(){
+  var v={}, q=document.getElementById('q').value, sr=document.getElementById('sr').value,
+      p=+document.getElementById('gv').value;
+  Object.keys(F.durum).forEach(function(d){ if(HT[d]) v.t=[HT[d]]; });
+  if(q) v.q=[q];
+  if(DG && DG.value!=='') v.g=[DG.value];
+  else { if(D1 && D1.value) v.d1=[D1.value]; if(D2 && D2.value) v.d2=[D2.value]; }
+  v.u=Object.keys(F.uyum).sort(); v.w=Object.keys(F.bayrak).sort(); v.l=Object.keys(F.lig).sort();
+  v.m=mkSecili().map(function(x){ return x[0]+'~'+x[1]; });
+  if(MO()) v.mo=['1'];
+  if(sr && sr!=='bek') v.o=[sr];
+  if(p>0) v.p=[String(p)];
+  if(GK.length) v.gf=golHash();
+  if(XY) v.xy=['1'];
+  if(HZ) v.hz=[HZ];
+  return HK.filter(function(k){ return v[k] && v[k].length; }).map(function(k){
+    return k+'='+v[k].map(k==='gf'?String:encodeURIComponent).join(','); }).join('&');
+}
+function hashYaz(){
+  var h=hashKur(), c=location.hash.replace(/^#/,'');
+  if(h===c || (!h && c.indexOf('=')<0)) return;
+  HSON=h;
+  try{ history.replaceState(history.state,'',h?'#'+h:location.pathname+location.search); }
+  catch(e){ try{ location.replace('#'+h); }catch(e2){} }
+}
+function hashOku(s){
+  s=String(s||'').replace(/^#/,'');
+  if(s.indexOf('=')<0) return null;
+  var v={};
+  s.split('&').forEach(function(p){
+    var i=p.indexOf('='), k=p.substring(0,i), a=[];
+    if(i<1 || HK.indexOf(k)<0) return;
+    p.substring(i+1).split(',').forEach(function(x){
+      try{ x=decodeURIComponent(x); }catch(e){ return; }
+      if(x!=='') a.push(x);
+    });
+    if(a.length) v[k]=a;
+  });
+  return v;
+}
+function hashUygula(s){
+  var v=hashOku(s); if(!v) return false;
+  sifirla();
+  var t=v.t?v.t[0]:null;
+  for(var d in HT){ if(HT[d]===t){ var c=cipBul('durum',d); if(c) cipTog(c); } }
+  if(v.q) document.getElementById('q').value=v.q[0];
+  var g=v.g?v.g[0]:null, gun=/^\d{4}-\d\d-\d\d$/;
+  if(DG && HG.some(function(y){ return String(y[0])===g; })){ DG.value=g; dgUygula(); }
+  else if(D1 && D2){
+    if(v.d1 && gun.test(v.d1[0])) D1.value=v.d1[0];
+    if(v.d2 && gun.test(v.d2[0])) D2.value=v.d2[0];
+  }
+  [['u','uyum'],['w','bayrak'],['l','lig']].forEach(function(z){
+    (v[z[0]]||[]).forEach(function(y){ var c=cipBul(z[1],y); if(c && !F[z[1]][y]) cipTog(c); });
+  });
+  (v.m||[]).forEach(function(y){
+    var a=y.split('~');
+    if(a.length!==2 || ![].some.call(document.querySelectorAll('.mc'),function(c){
+      return c.getAttribute('data-mkf')===a[0] && c.getAttribute('data-mks')===a[1]; })) return;
+    if(!F.mk[a[0]]) F.mk[a[0]]={};
+    F.mk[a[0]][a[1]]=1;
+  });
+  var mo=document.getElementById('mo'); if(mo && v.mo && v.mo[0]==='1') mo.checked=true;
+  mkCipYaz(); dvGorunur(); mkRozet(); mkSecCiz(); srGuncel();
+  var sr=document.getElementById('sr'), o=v.o?v.o[0]:'';
+  if(o){ sr.value=o; if(sr.value!==o) sr.value='bek'; }
+  var p=v.p?v.p[0]:'';
+  if(/^\d{1,2}$/.test(p) && +p>=5 && +p<=95 && +p%5===0) gv.value=+p;
+  gvYaz(); golHashKur(v.gf); hzHashKur(v);
+  ciz();
+  return true;
+}
+window.addEventListener('hashchange',function(){
+  if(location.hash.replace(/^#/,'')===HSON) return;
+  hashUygula(location.hash);
+});
+var FBS=null, FBT=0;
+function fbSerit(metin,ms,kutu){
+  if(!FBS){ FBS=document.createElement('div'); FBS.id='fbsr'; FBS.setAttribute('role','status');
+    FBS.hidden=true; document.body.appendChild(FBS); }
+  clearTimeout(FBT); FBS.textContent='';
+  var s=document.createElement('span'), i=null, b=document.createElement('button');
+  s.textContent=metin; FBS.appendChild(s);
+  if(kutu!==undefined){ i=document.createElement('input'); i.type='text'; i.readOnly=true; i.value=kutu;
+    i.setAttribute('aria-label','ba\u011flant\u0131'); FBS.appendChild(i); }
+  b.type='button'; b.textContent='kapat'; b.onclick=function(){ FBS.hidden=true; }; FBS.appendChild(b);
+  FBS.hidden=false;
+  if(i){ i.focus(); i.select(); try{ i.setSelectionRange(0,99999); }catch(e){} }
+  if(ms) FBT=setTimeout(function(){ FBS.hidden=true; },ms);
+}
+function fbKopyala(){
+  var u=location.href;
+  function yedek(){ fbSerit('Pano kullan\u0131lam\u0131yor \u2014 ba\u011flant\u0131y\u0131 elle kopyala:',0,u); }
+  try{
+    if(navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext!==false){
+      navigator.clipboard.writeText(u).then(function(){ fbSerit('Ba\u011flant\u0131 kopyaland\u0131',2500); },yedek);
+      return;
+    }
+  }catch(e){}
+  yedek();
+}
+function hk(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function trAn(){
+  var d=new Date(Date.now()+10800000);
+  function z(n){ return (n<10?'0':'')+n; }
+  return {g:z(d.getUTCDate()), a:z(d.getUTCMonth()+1), y:String(d.getUTCFullYear()), s:z(d.getUTCHours()), d:z(d.getUTCMinutes())};
+}
+function ggaa(s){ var p=(s||'').split('-'); return p.length===3?p[2]+'.'+p[1]+'.'+p[0]:''; }
+function filtreOzet(){
+  var p=[], q=document.getElementById('q').value.trim(), sr=document.getElementById('sr');
+  Object.keys(F.durum).forEach(function(d){ var c=cipBul('durum',d); p.push('sekme '+(c?c.textContent.trim():d)); });
+  if(q) p.push('arama \u201c'+q+'\u201d');
+  if(D1 && D2 && (D1.value || D2.value)) p.push('tarih '+(ggaa(D1.value)||'\u2026')+'\u2013'+(ggaa(D2.value)||'\u2026')
+    +(DG && DG.value!==''?' ('+DG.options[DG.selectedIndex].textContent+')':''));
+  [['uyum','uyum'],['bayrak','uyar\u0131']].forEach(function(z){
+    var a=Object.keys(F[z[0]]);
+    if(a.length) p.push(z[1]+' '+a.map(function(v){ var c=cipBul(z[0],v); return c?c.textContent.trim():v; }).join(', '));
+  });
+  var l=Object.keys(F.lig).sort(); if(l.length) p.push('lig '+l.join(', '));
+  var t=mkSecili();
+  if(t.length) p.push('market '+t.map(function(x){ return mkAd(x[0],x[1]); }).join(' + ')+(MO()?' (yaln\u0131z oranl\u0131)':''));
+  if(+document.getElementById('gv').value>0) p.push('en d\u00fc\u015f\u00fck g\u00fcven '+document.getElementById('gvt').textContent);
+  if(sr.value!=='bek' && sr.selectedIndex>=0) p.push('s\u0131ralama '+sr.options[sr.selectedIndex].textContent);
+  var go=golOzet(); if(go) p.push('gol: '+go);
+  var hz=hzOzet(); if(hz) p.push(hz);
+  return p.length?p.join(' \u00b7 '):'yok (t\u00fcm ma\u00e7lar)';
+}
+function kartKopya(m){
+  var c=m.cloneNode(true), ac=m.className.indexOf(' ac')>=0, b;
+  govdeAc(c,false); marjYaz(c);
+  [].forEach.call(c.querySelectorAll('details.bglg'),function(d){ bgLig(d); });
+  [].forEach.call(c.querySelectorAll('.bgsk'),function(sk){
+    var ad=[].map.call(sk.querySelectorAll('button'),function(x){ return x.textContent; }), x=sk.nextElementSibling;
+    for(var i=0;i<ad.length && x;i++,x=x.nextElementSibling){
+      x.removeAttribute('hidden'); x.insertAdjacentHTML('beforebegin','<div class="fbxs">'+hk(ad[i])+'</div>');
+    }
+    sk.parentNode.removeChild(sk);
+  });
+  [].forEach.call(c.querySelectorAll('script,template,.sk,.kb'),function(x){ x.parentNode.removeChild(x); });
+  c.className=c.className.replace(' ac','');
+  b=c.querySelector('.mb');
+  if(b){
+    ['tabindex','role','aria-expanded'].forEach(function(a){ b.removeAttribute(a); });
+    var id='fbx'+c.getAttribute('data-no');
+    b.insertAdjacentHTML('beforebegin','<input type="checkbox" class="fbxa" id="'+id+'"'+(ac?' checked':'')+'>');
+    b.insertAdjacentHTML('beforeend','<label class="fbxl" for="'+id+'" aria-label="kart\u0131 a\u00e7 / kapat"></label>');
+  }
+  return c.outerHTML;
+}
+function disaAktarHtml(){
+  var og=[].filter.call(L.children,function(e){
+    return e.hasAttribute('data-no') ? !e.classList.contains('gizli') : e.classList.contains('gun'); });
+  var n=og.filter(function(e){ return e.hasAttribute('data-no'); }).length, t=trAn(),
+      an=t.g+'.'+t.a+'.'+t.y+' '+t.s+':'+t.d,
+      css=[].map.call(document.querySelectorAll('style'),function(s){ return s.textContent; }).join('\n')+'\n'+XCSS,
+      bas='<b>D\u0131\u015fa aktar\u0131m '+an+'</b> \u00b7 <b>'+n+'</b> ma\u00e7 \u00b7 filtre: '+hk(filtreOzet())
+        +' \u00b7 canl\u0131 ba\u011flant\u0131: <a href="'+hk(location.href)+'">'+hk(location.href)+'</a>'
+        +'<span class="fbxu">Bu dosya anl\u0131k kopyad\u0131r; oran ve sonu\u00e7lar g\u00fcncellenmez.</span>';
+  // Dosya iskeleti DOM ile kurulur: betikte sayfa iskeleti etiketi DIZE OLARAK durmaz (sayfada tek
+  // olmasi gereken stil / bas / govde kapanislarini olcum araclari metin olarak sayar - EK-500 CI).
+  var d=document.implementation.createHTMLDocument(''), hd=d.head, x;
+  d.documentElement.setAttribute('lang','tr');
+  x=d.createElement('meta'); x.setAttribute('charset','utf-8'); hd.insertBefore(x,hd.firstChild);
+  x=d.createElement('meta'); x.name='viewport'; x.content='width=device-width,initial-scale=1'; hd.appendChild(x);
+  d.title='Tahminler \u2014 d\u0131\u015fa aktar\u0131m '+an;
+  x=d.createElement('style'); x.textContent=css; hd.appendChild(x);
+  if(document.body.className) d.body.className=document.body.className;
+  d.body.innerHTML='<div class="wrap">\n<div class="fbxb">'+bas+'</div>\n'
+    +'<div id="'+L.id+'">'+og.map(function(e){ return e.hasAttribute('data-no')?kartKopya(e):e.outerHTML; }).join('\n')
+    +'</div>\n</div>';
+  return {html:new XMLSerializer().serializeToString(d.doctype)+'\n'+d.documentElement.outerHTML+'\n',
+          n:n, ad:'tahminler_'+t.y+t.a+t.g+'_'+t.s+t.d+'.html'};
+}
+window.disaAktarHtml=disaAktarHtml;
+function fbDisaAktar(){
+  var n=kartlar.filter(function(k){ return !k.classList.contains('gizli'); }).length;
+  if(!n){ fbSerit('D\u0131\u015fa aktar\u0131lacak kart yok (filtre hi\u00e7bir ma\u00e7 g\u00f6stermiyor)',3500); return; }
+  fbSerit((n>DCK?'\u00c7ok kart ('+n+'); dosya b\u00fcy\u00fck olabilir \u2014 ':'')+'haz\u0131rlan\u0131yor\u2026 ('+n+' ma\u00e7)',0);
+  setTimeout(function(){
+    var x=disaAktarHtml(), url=URL.createObjectURL(new Blob([x.html],{type:'text/html;charset=utf-8'})),
+        a=document.createElement('a'),
+        ios=/iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1),
+        cok=x.n>DCK?'\u00c7ok kart ('+x.n+'); dosya b\u00fcy\u00fck olabilir \u00b7 ':'';
+    if('download' in a){
+      a.href=url; a.download=x.ad; a.style.display='none';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      fbSerit(cok+'\u0130ndirildi: '+x.ad+' \u00b7 '+x.n+' ma\u00e7'+(ios?' \u00b7 iPhone: \u00f6nizlemede Payla\u015f > Dosyalara kaydet':''),ios||cok?0:4000);
+    } else {
+      window.open(url,'_blank');
+      fbSerit(cok+'Dosya yeni sekmede a\u00e7\u0131ld\u0131 ('+x.n+' ma\u00e7): Payla\u015f > Dosyalara kaydet',0);
+    }
+    setTimeout(function(){ URL.revokeObjectURL(url); },120000);
+  },30);
+}
+var TM=document.getElementById('tm');
+if(TM){
+  TM.insertAdjacentHTML('afterend','<button type="button" id="fbkp" title="filtreli g\u00f6r\u00fcn\u00fcm\u00fcn ba\u011flant\u0131s\u0131 \u2014 yer imine / ana ekrana ekle">Ba\u011flant\u0131y\u0131 kopyala</button>'
+    +'<button type="button" id="fbda" title="g\u00f6r\u00fcnen kartlar tek dosya: internetsiz a\u00e7\u0131l\u0131r, anl\u0131k kopya">D\u0131\u015fa aktar</button>');
+  document.getElementById('fbkp').onclick=fbKopyala;
+  document.getElementById('fbda').onclick=fbDisaAktar;
+}
+if(!hashUygula(location.hash)) ciz();
+})();
+
+;(function(){
+var dok=window.matchMedia?window.matchMedia('(pointer:coarse)'):null;
+/* PNL-9 (EK-477): `title`li kisa terimler (surum notu "taban KAOS", yayin rozeti, fren,
+   ertelenmisti, olasilik sirasi...) dokunmatikte de okunur - ayni desen. Takim
+   istatistikleri kutusu (.kst/.kmi, details.bgts) KAPSAM DISI (kilitli). */
+document.addEventListener('click',function(e){
+  var t=(e.target&&e.target.closest)?e.target.closest('.lmb,.ux[title],.et[title],.fr[title],.kutu[title]'):null;
+  if(!t||!dok||!dok.matches||t.closest('.kst,.kmi,.bgts')) return;
+  e.stopPropagation(); e.preventDefault();
+  t.classList.toggle('acik');
+},true);
+})();
+
+(function(){
+var TA=["G", "B", "M", "A", "Y", "u25", "kg", "iy05", "iy_n"], FL={"G": "g", "B": "b", "M": "m"}, E=5, AZ=3, NA=TA.length;
+function sy(v,o){ var s={}; TA.forEach(function(a,i){ s[a]=o<0?v[i]+v[NA+i]:v[o*NA+i]; });
+  s.O=s.G+s.B+s.M; s.AV=s.A-s.Y; s.P=3*s.G+s.B; return s; }
+function yz(p,n){ return n?'%'+Math.round(100*p/n):'—'; }
+/* GORUNUM K6: a/n -> 2 ondalik, Python `round(a / n, 2)` (Takim istatistikleri
+   `baglam._ozet` ao/yo, K1 satiri) ile AYNI sonuc. toFixed ESITLIKTE yukari,
+   Python cifte yuvarlar; float a/n tam esitlik YALNIZ 200a/n tek VE 25'in katiyken
+   (a/n = t/8, t tek - orn. 5/8 -> Python 0.62, toFixed 0.63). Kilit: test_gorunum. */
+function f2(a,n){ var m=200*a;
+  if(m%n===0){ m=m/n; if(m%2===1&&m%25===0){ var q=(m-1)/2; if(q%2) q++; return (q/100).toFixed(2); } }
+  return (a/n).toFixed(2); }
+function es(x){ return String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
+function rk(p,n,lp,ln){ if(!n||!ln) return ''; var f=100*(p/n-lp/ln);
+  return f>E?' class=bgus':f<-E?' class=bgal':''; }
+function pr(et,v,o,P){ var b='<tr><td>'+et+'<td>';
+  if(!v) return b+'—<td>—<td>—<td>—<td>—<td>—<td>—<td>—';
+  var s=sy(v,o), n=s.O; if(!n) return b+'0<td>—<td>—<td>—<td>—<td>—<td>—<td>—';
+  /* GORUNUM K6: atti / yedi ort. (mac basi) RENKSIZ - ayni A, Y sayimindan */
+  return b+n+(n<AZ?' <span class="bgy">az veri</span>':'')+'<td>'+((s.A+s.Y)/n).toFixed(2)
+   +'<td>'+f2(s.A,n)+'<td>'+f2(s.Y,n)
+   +'<td'+rk(s.u25,n,P.u25,P.n)+'>'+yz(s.u25,n)+'<td'+rk(s.kg,n,P.kg,P.n)+'>'+yz(s.kg,n)
+   +'<td'+rk(s.iy05,s.iy_n,P.iy05,P.iy_n)+'>'+yz(s.iy05,s.iy_n)
+   +'<td>'+[s.G,s.B,s.M].map(function(x){ return Math.round(100*x/n); }).join('/'); }
+function tb(D,us,ad,o,u){ var gr=[];
+  D.g.forEach(function(g){ var var_=false;
+    var rs=g[1+o].map(function(i,j){ var x=us[i], v=D.t[i], vu=u.indexOf(x)>=0, q;
+      if(vu) var_=true;
+      var b='<tr'+(vu?' class=bgvu':'')+'><td>'+(j+1)+'<td>'+es(ad[x]);
+      if(!v) return b+'<td>—<td>—<td>—<td>—<td>—<td>—<td>—';
+      q=sy(v,o);
+      return b+'<td>'+q.O+'<td>'+q.G+'<td>'+q.B+'<td>'+q.M+'<td>'+q.A+':'+q.Y
+        +'<td>'+(q.AV>0?'+':'')+q.AV+'<td>'+q.P; }).join('');
+    gr.push([var_,'<div class="bglgs"><table class="bglb bgld">'+(g[0]?'<caption>'+es(g[0])+'</caption>':'')
+      +'<tr><th>#<th>takım<th>O<th>G<th>B<th>M<th>A:Y<th>AV<th>P'+rs+'</table></div>']); });
+  var biri=gr.some(function(x){ return x[0]; });
+  return gr.filter(function(x){ return !biri||x[0]; }).map(function(x){ return x[1]; }).join('')
+    +'<div class="izn">yerel hesap — analiz anına kadar oynanmış lig maçlarından · sıra: P → AV → A</div>'; }
+window.bgLigS1=function(d,k,u){
+  [].forEach.call(k.querySelectorAll('.bgs0 tr[data-u] td:last-child'),function(c){
+    c.innerHTML=c.textContent.replace(/[GBM]/g,function(x){ return '<i class='+FL[x]+'>'+x+'</i>'; }); });
+  var j=k.querySelector('script.bgtj'), s0=k.querySelector('.bgs0'), D;
+  if(!j||!s0) return;
+  try{ D=JSON.parse(j.textContent); }catch(e){ return; }
+  var us=[], ad={};
+  [].forEach.call(s0.querySelectorAll('tr[data-u]'),function(r){ var x=r.getAttribute('data-u');
+    if(!x||us.indexOf(x)>=0) return; us.push(x); ad[x]=r.cells[1].textContent; });
+  function vi(x){ var i=us.indexOf(x); return i<0?null:D.t[i]; }
+  var P=D.p||{}, pe=vi(u[0]), pd=vi(u[1]), lp=k.querySelector('.bglp');
+  if(lp) lp.insertAdjacentHTML('afterend','<table class="bgtp"><tr><th><th>maç<th>gol ort.<th>attı ort.<th>yedi ort.<th>2.5 ÜST'
+    +'<th>KG VAR<th>İY&nbsp;0.5 ÜST<th>G/B/M %'+pr('Ev sahibi genel',pe,-1,P)+pr('Ev sahibi evinde',pe,0,P)
+    +pr('Deplasman deplasmanda',pd,1,P)+pr('Deplasman genel',pd,-1,P)+'</table>'
+    /* GORUNUM-2 ADIM 3: lig profili + tablo kisaltmalari TEK SATIR lejant (sablona
+       degil buraya - lig blogu butcesi LIG_BLOK_BUTCE disinda kalir). */
+    +'<div class="izn bglj">kısaltmalar: O oynanan · G galibiyet · B beraberlik · M mağlubiyet'
+    +' · A:Y attığı:yediği · P puan · G/B/M % galibiyet / beraberlik / mağlubiyet yüzdesi</div>');
+  s0.insertAdjacentHTML('afterend','<div class="bgs1" hidden>'+tb(D,us,ad,0,u)
+    +'</div><div class="bgs2" hidden>'+tb(D,us,ad,1,u)+'</div>');
+  s0.insertAdjacentHTML('beforebegin','<div class="bgsk"><button type="button" class="on">Genel</button>'
+    +'<button type="button">İç Saha</button><button type="button">Dış Saha</button></div>');
+  var bs=k.querySelectorAll('.bgsk button'), ps=[s0,k.querySelector('.bgs1'),k.querySelector('.bgs2')];
+  [].forEach.call(bs,function(b,i){ b.onclick=function(e){ e.preventDefault(); e.stopPropagation();
+    [].forEach.call(bs,function(x,m){ x.classList.toggle('on',m===i); ps[m].hidden=m!==i; }); }; });
+};
+})();
+</script></body></html>
